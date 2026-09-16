@@ -12,11 +12,16 @@ A modern, mobile-first web application for managing our book club's reading list
 ## 🛠️ Getting Started
 
 1. **Clone/Download** the repository.
+<<<<<<< HEAD
 2. **Serve locally**: Because this app uses modern ES Modules, you cannot simply double-click `index.html`. You must run it through a local web server. You can do this by:
    - Using the **Live Server** extension in VS Code.
    - Or running `python -m http.server` in your terminal.
    - Or running `npx serve` in your terminal.
 3. Open the provided localhost URL in your web browser to start managing your book club's journey!
+=======
+2. Open `index.html` in your web browser.
+3. Start managing your book club's journey!
+>>>>>>> 2d68e13485b802379ec5ac5bc4339d17e6541107
 
 ## 📚 Data Structure
 

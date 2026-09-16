@@ -16,24 +16,34 @@ export function initTabs() {
             const toolbar = document.getElementById('toolbar');
             const booksContainer = document.getElementById('books-container');
             const pollsContainer = document.getElementById('polls-container');
+<<<<<<< HEAD
             const travelingContainer = document.getElementById('traveling-container');
+=======
+>>>>>>> 2d68e13485b802379ec5ac5bc4339d17e6541107
 
             if (tab === 'polls') {
                 toolbar.classList.add('hidden');
                 booksContainer.classList.add('hidden');
                 pollsContainer.classList.remove('hidden');
+<<<<<<< HEAD
                 travelingContainer.classList.add('hidden');
             } else if (tab === 'traveling') {
                 toolbar.classList.add('hidden');
                 booksContainer.classList.add('hidden');
                 pollsContainer.classList.add('hidden');
                 travelingContainer.classList.remove('hidden');
+=======
+>>>>>>> 2d68e13485b802379ec5ac5bc4339d17e6541107
             } else {
                 toolbar.classList.remove('hidden');
                 booksContainer.classList.remove('hidden');
                 pollsContainer.classList.add('hidden');
+<<<<<<< HEAD
                 travelingContainer.classList.add('hidden');
                 
+=======
+
+>>>>>>> 2d68e13485b802379ec5ac5bc4339d17e6541107
                 populateGenreFilter();
                 renderBooks();
             }

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Club Dashboard & Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="brand-row">
+                <div class="title-group">
+                    <h1>Book Club Hub 📖</h1>
+                    <p>Read archive, active recommendations, and monthly voting dashboard</p>
+                </div>
+                <div class="badge-pill">📍 Next Session: Oct. 13 at 18:30 | Stadkamer Centrum, Zwolle</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" style="--stat-color: #6366f1;">
+                    <div class="stat-label">Total Books Read</div>
+                    <div class="stat-value">37</div> <!-- 37 months -->
+                    <div class="stat-sub">Including the last book: Odyssey</div>
+                </div>
+                <div class="stat-card" style="--stat-color: #f59e0b;">
+                    <div class="stat-label">Club Average Rating</div>
+                    <div class="stat-value">3.46 ⭐</div>
+                    <div class="stat-sub">Across rated discussions</div>
+                </div>
+                <div class="stat-card" style="--stat-color: #10b981;">
+                    <div class="stat-label">Candidate Backlog</div>
+                    <div class="stat-value">42</div>
+                    <div class="stat-sub">37 books under 400 pages</div>
+                </div>
+                <div class="stat-card" style="--stat-color: #06b6d4;">
+                    <div class="stat-label">Top Rated Pick</div>
+                    <div class="stat-value">4.50 ⭐</div>
+                    <div class="stat-sub">Broken April & Prophet Song</div>
+                </div>
+            </div>
+
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="read">
+                    <span>📚 Read Archive</span>
+                    <span class="tab-count">37</span>
+                </button>
+                <button class="tab-btn" data-tab="backlog">
+                    <span>💡 Active Backlog</span>
+                    <span class="tab-count">42</span>
+                </button>
+                <button class="tab-btn" data-tab="polls">
+                    <span>🗳️ Interactive Polls</span>
+                </button>
+                <button class="tab-btn" data-tab="traveling">
+                    <span>🎒 Traveling Book</span>
+                </button>
+            </nav>
+        </header>
+
+        <main>
+            <div class="toolbar" id="toolbar">
+                <div class="search-input-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" class="search-input"
+                        placeholder="Search by title, author, or suggester..." />
+                </div>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    <select id="genre-filter" class="filter-select">
+                        <option value="ALL">All Genres</option>
+                    </select>
+                    <select id="page-filter" class="filter-select">
+                        <option value="ALL">All Page Lengths</option>
+                        <option value="SHORT">&lt; 200 pages</option>
+                        <option value="SWEET">200 – 400 pages (Guideline)</option>
+                        <option value="LONG">&gt; 400 pages (Long)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="books-container" class="books-grid"></div>
+
+            <div id="polls-container" class="hidden">
+                <div class="poll-section">
+                    <h3>Genre Vote</h3>
+                    <p>Vote for the genre/vibe you'd like to read for our upcoming session:</p>
+                    <div id="interactive-genre-poll" class="interactive-poll-container"></div>
+                </div>
+            </div>
+
+            <div id="traveling-container" class="hidden"></div>
+        </main>
+    </div>
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

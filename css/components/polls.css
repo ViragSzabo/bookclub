@@ -1,0 +1,123 @@
+/* Interactive Polls */
+.poll-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 1.25rem;
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.poll-section:nth-child(2) {
+    animation-delay: 0.15s;
+    opacity: 0;
+}
+
+.poll-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #fff;
+}
+
+.poll-section p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+}
+
+.interactive-poll-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Poll Option Button */
+.poll-option {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1;
+}
+
+.poll-option:hover:not(.voted) {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: rgba(99, 102, 241, 0.5);
+    transform: translateX(4px);
+}
+
+/* Background Progress Bar (Results Mode) */
+.poll-result-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: rgba(99, 102, 241, 0.2);
+    width: 0%;
+    z-index: -1;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0.75rem;
+}
+
+/* State when user has voted */
+.interactive-poll-container.has-voted .poll-option {
+    cursor: default;
+}
+.interactive-poll-container.has-voted .poll-option:hover {
+    transform: none;
+}
+
+.poll-option.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.poll-option.selected .poll-result-bar {
+    background: rgba(99, 102, 241, 0.4);
+}
+
+/* Text styling inside option */
+.poll-option-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.poll-option-title {
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+}
+
+.poll-option-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.poll-percentage {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.5s ease 0.3s;
+}
+
+.interactive-poll-container.has-voted .poll-percentage {
+    opacity: 1;
+    transform: translateX(0);
+}

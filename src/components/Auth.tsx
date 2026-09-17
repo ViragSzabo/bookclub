@@ -38,11 +38,16 @@ const Auth: React.FC = () => {
                 // Do NOT redirect or change mode automatically, let them read the success message
             }
         } catch (error: any) {
-            setMessage({ text: error.message || 'An error occurred', type: 'error' });
+            let errorMsg = error.message || 'An error occurred';
+            if (errorMsg.includes('Error sending confirmation email')) {
+                errorMsg = 'Email confirmation failed to send. In Supabase Dashboard → Authentication → Providers → Email, turn OFF "Confirm email" to allow instant sign-ups!';
+            }
+            setMessage({ text: errorMsg, type: 'error' });
         } finally {
             setLoading(false);
         }
     };
+
 
     return (
         <div className="auth-container">

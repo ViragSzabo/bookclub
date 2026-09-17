@@ -158,6 +158,10 @@ const App: React.FC = () => {
         );
     }
 
+    if (isResettingPassword) {
+        return <ResetPasswordModal onClose={() => setIsResettingPassword(false)} />;
+    }
+
     if (!session) {
         return <Auth />;
     }
@@ -394,10 +398,6 @@ const App: React.FC = () => {
                         setBacklogBooks(prev => [...prev, newBook].sort((a, b) => a.id - b.id));
                     }}
                 />
-            )}
-
-            {isResettingPassword && (
-                <ResetPasswordModal onClose={() => setIsResettingPassword(false)} />
             )}
         </div>
         </>

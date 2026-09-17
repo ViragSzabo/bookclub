@@ -18,7 +18,9 @@ const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfil
     const isOwner = Boolean(userProfile?.display_name) &&
         book.suggester?.trim().toLowerCase() === userProfile?.display_name?.trim().toLowerCase();
 
-    const canDelete = isAdmin || isOwner;
+    // Admins can remove any book; regular users can only remove their own recommendations within the wishlist
+    const canDelete = isAdmin || (currentTab === 'backlog' && isOwner);
+
 
     const handleDelete = async (e: React.MouseEvent) => {
         e.stopPropagation();

@@ -2,8 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import BookList from './components/BookList';
 import InteractivePoll from './components/InteractivePoll';
 import TravelingBookTracker from './components/TravelingBookTracker';
+import Auth from './components/Auth';
+import ProfileSettings from './components/ProfileSettings';
 import { supabase } from './lib/supabase';
-import type { Book } from './types';
+import type { Session } from '@supabase/supabase-js';
+import type { Book, UserProfile } from './types';
 
 interface FilterState {
     searchQuery: string;
@@ -26,10 +29,48 @@ const App: React.FC = () => {
     const [readFilters, setReadFilters] = useState<FilterState>(initialFilters);
     const [backlogFilters, setBacklogFilters] = useState<FilterState>(initialFilters);
 
+    const [session, setSession] = useState<Session | null>(null);
+    const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+    const [authLoading, setAuthLoading] = useState(true);
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+
     const [readBooks, setReadBooks] = useState<Book[]>([]);
     const [backlogBooks, setBacklogBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(true);
     const [fetchError, setFetchError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!supabase) return;
+        
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setSession(session);
+            if (!session) setAuthLoading(false);
+        });
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            setSession(session);
+            if (!session) setAuthLoading(false);
+        });
+
+        return () => subscription.unsubscribe();
+    }, []);
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            if (!session?.user) return;
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', session.user.id)
+                .single();
+                
+            if (!error && data) {
+                setUserProfile(data as UserProfile);
+            }
+            setAuthLoading(false);
+        };
+        fetchProfile();
+    }, [session]);
 
     useEffect(() => {
         const fetchBooks = async () => {
@@ -55,8 +96,11 @@ const App: React.FC = () => {
                 setLoading(false);
             }
         };
-        fetchBooks();
-    }, []);
+        
+        if (session) {
+            fetchBooks();
+        }
+    }, [session]);
 
     const activeList = currentTab === 'read' ? readBooks : backlogBooks;
     const activeFilters = currentTab === 'read' ? readFilters : backlogFilters;
@@ -99,15 +143,60 @@ const App: React.FC = () => {
         ? readBooks[readBooks.length - 1].title 
         : "None yet";
 
+    if (authLoading) {
+        return (
+            <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-color)' }}>
+                <h2>Loading secure dashboard... ⏳</h2>
+            </div>
+        );
+    }
+
+    if (!session) {
+        return <Auth />;
+    }
+
     return (
         <div className="container">
             <header>
-                <div className="brand-row">
+                <div className="brand-row" style={{ alignItems: 'flex-start' }}>
                     <div className="title-group">
                         <h1>Book Club Hub 📖</h1>
                         <p>Read archive, active recommendations, and monthly voting dashboard</p>
+                        <div className="badge-pill" style={{ marginTop: '0.5rem' }}>📍 Next Session: Oct. 13 at 18:30 | Stadkamer Centrum, Zwolle</div>
                     </div>
-                    <div className="badge-pill">📍 Next Session: Oct. 13 at 18:30 | Stadkamer Centrum, Zwolle</div>
+                    
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+                        <button 
+                            onClick={() => setIsProfileModalOpen(true)}
+                            style={{ 
+                                display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--card-bg)', 
+                                padding: '0.5rem 1rem', borderRadius: '20px', border: '1px solid var(--border-color)',
+                                cursor: 'pointer', transition: 'border-color 0.2s' 
+                            }}
+                            onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--accent-color)'}
+                            onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--border-color)'}
+                        >
+                            {userProfile?.avatar_url ? (
+                                <img src={userProfile.avatar_url} alt="Avatar" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover' }} />
+                            ) : (
+                                <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--accent-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>
+                                    {userProfile?.display_name?.charAt(0).toUpperCase() || '?'}
+                                </div>
+                            )}
+                            <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+                                {userProfile?.display_name || session.user.email}
+                            </span>
+                            {userProfile?.role === 'ADMIN' && (
+                                <span style={{ background: '#fef08a', color: '#854d0e', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold' }}>ADMIN</span>
+                            )}
+                        </button>
+                        <button 
+                            onClick={() => supabase.auth.signOut()}
+                            style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.875rem' }}
+                        >
+                            Sign Out
+                        </button>
+                    </div>
                 </div>
 
                 <div className="stats-grid">
@@ -236,7 +325,7 @@ const App: React.FC = () => {
                         )}
 
                         {currentTab === 'polls' && (
-                            <InteractivePoll backlogBooks={backlogBooks} />
+                            <InteractivePoll backlogBooks={backlogBooks} userProfile={userProfile} />
                         )}
 
                         {currentTab === 'traveling' && (
@@ -245,6 +334,14 @@ const App: React.FC = () => {
                     </>
                 )}
             </main>
+
+            {isProfileModalOpen && userProfile && (
+                <ProfileSettings 
+                    profile={userProfile} 
+                    onClose={() => setIsProfileModalOpen(false)}
+                    onProfileUpdated={(newProfile) => setUserProfile(newProfile)}
+                />
+            )}
         </div>
     );
 };

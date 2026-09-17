@@ -6,7 +6,7 @@ export interface Book {
     genre: string;
     suggester?: string;
     rating?: number | null;
-    amazonLink?: string;
+    status: 'READ' | 'BACKLOG';
 }
 
 export interface TravelingEntry {
@@ -15,9 +15,23 @@ export interface TravelingEntry {
     current: boolean;
 }
 
-export interface TravelingBook {
-    title: string;
-    author: string;
-    rules: string;
-    history: TravelingEntry[];
+export interface UserProfile {
+    id: string;
+    role: 'ADMIN' | 'USER';
+    display_name: string | null;
+    avatar_url: string | null;
+}
+
+export interface Poll {
+    id: number;
+    stage: 1 | 2;
+    status: 'OPEN' | 'CLOSED';
+    winning_genre: string | null;
+}
+
+export interface Vote {
+    id: number;
+    poll_id: number;
+    user_id: string;
+    option_name: string;
 }

@@ -1,220 +1,290 @@
 import React, { useState, useEffect } from 'react';
-import type { Book } from '../types';
+import { supabase } from '../lib/supabase';
+import type { Book, UserProfile, Poll, Vote } from '../types';
 
 interface PollOption {
     title: string;
     subtitle: string;
-}
-
-// Helper to generate simulated percentages that add up to 100
-// It guarantees the selectedIndex gets the highest share for a satisfying UX
-function generateSimulatedVotes(optionsCount: number, selectedIndex: number): number[] {
-    let remaining = 100;
-    const percentages = new Array(optionsCount).fill(0);
-    
-    const selectedShare = Math.floor(Math.random() * 15) + 40; // 40-55%
-    percentages[selectedIndex] = selectedShare;
-    remaining -= selectedShare;
-    
-    for (let i = 0; i < optionsCount; i++) {
-        if (i === selectedIndex) continue;
-        if (i === optionsCount - 1) {
-            percentages[i] = remaining;
-        } else {
-            // Distribute remaining evenly but randomly
-            const maxShare = Math.min(remaining, selectedShare - 5);
-            const share = Math.floor(Math.random() * maxShare);
-            percentages[i] = share;
-            remaining -= share;
-        }
-    }
-    
-    return percentages;
+    voteCount: number;
+    percentage: number;
+    voterProfiles: UserProfile[];
 }
 
 interface InteractivePollProps {
     backlogBooks: Book[];
+    userProfile: UserProfile | null;
 }
 
-const InteractivePoll: React.FC<InteractivePollProps> = ({ backlogBooks }) => {
-    const [stage, setStage] = useState<1 | 2>(1);
-    const [winningGenre, setWinningGenre] = useState<string | null>(null);
+const InteractivePoll: React.FC<InteractivePollProps> = ({ backlogBooks, userProfile }) => {
+    const [activePoll, setActivePoll] = useState<Poll | null>(null);
+    const [votes, setVotes] = useState<(Vote & { profiles: UserProfile })[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    // --- Stage 1 State (Genre) ---
-    const [genreOptions, setGenreOptions] = useState<PollOption[]>([]);
-    const [genreVotedIndex, setGenreVotedIndex] = useState<number | null>(null);
-    const [genreResults, setGenreResults] = useState<number[]>([]);
+    const isAdmin = userProfile?.role === 'ADMIN';
 
-    // --- Stage 2 State (Books) ---
-    const [bookOptions, setBookOptions] = useState<PollOption[]>([]);
-    const [bookVotedIndex, setBookVotedIndex] = useState<number | null>(null);
-    const [bookResults, setBookResults] = useState<number[]>([]);
+    // Fetch the current active poll and its votes
+    const fetchPollData = async () => {
+        try {
+            // Get the latest poll
+            const { data: pollData, error: pollError } = await supabase
+                .from('polls')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(1)
+                .single();
 
-    // Initialize Stage 1 Options
+            if (pollError && pollError.code !== 'PGRST116') throw pollError;
+            
+            if (pollData) {
+                setActivePoll(pollData as Poll);
+                
+                // Fetch votes for this poll
+                const { data: votesData, error: votesError } = await supabase
+                    .from('votes')
+                    .select('*, profiles(id, display_name, avatar_url, role)')
+                    .eq('poll_id', pollData.id);
+
+                if (votesError) throw votesError;
+                setVotes(votesData as any || []);
+            }
+        } catch (error) {
+            console.error("Error fetching poll data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const genreCounts: Record<string, number> = {};
-        backlogBooks.forEach(b => {
-            genreCounts[b.genre] = (genreCounts[b.genre] || 0) + 1;
-        });
+        fetchPollData();
 
-        const topGenres = Object.entries(genreCounts)
-            .sort((a, b) => b[1] - a[1])
-            .map(([genre, count]) => ({
-                title: genre,
-                subtitle: `${count} books available`
-            }));
-            
-        setGenreOptions(topGenres);
-    }, [backlogBooks]);
+        // Subscribe to real-time vote updates!
+        const channel = supabase.channel('realtime_votes')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'votes' }, () => {
+                fetchPollData(); // Re-fetch when a vote happens
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'polls' }, () => {
+                fetchPollData(); // Re-fetch when admin changes poll state
+            })
+            .subscribe();
 
-    const handleGenreVote = (index: number) => {
-        if (genreVotedIndex !== null) return;
-        
-        setGenreVotedIndex(index);
-        const percentages = generateSimulatedVotes(genreOptions.length, index);
-        
-        setTimeout(() => {
-            setGenreResults(percentages);
-            
-            // Determine the winner based on highest percentage
-            const highestPercent = Math.max(...percentages);
-            const winnerIdx = percentages.indexOf(highestPercent);
-            setWinningGenre(genreOptions[winnerIdx].title);
-        }, 50);
+        return () => {
+            supabase.removeChannel(channel);
+        };
+    }, []);
+
+    const handleVote = async (optionName: string) => {
+        if (!activePoll || !userProfile || activePoll.status === 'CLOSED') return;
+
+        // Check if user already voted
+        if (votes.some(v => v.user_id === userProfile.id)) return;
+
+        try {
+            await supabase.from('votes').insert({
+                poll_id: activePoll.id,
+                user_id: userProfile.id,
+                option_name: optionName
+            });
+            // Real-time subscription will update the UI
+        } catch (error) {
+            console.error("Error casting vote:", error);
+        }
     };
 
-    const proceedToStage2 = () => {
-        if (!winningGenre) return;
-        
-        // Find all books belonging to the winning genre
-        const genreBooks = backlogBooks
-            .filter(b => b.genre === winningGenre)
-            .map(b => ({
-                title: b.title,
-                subtitle: `by ${b.author} (${b.pages} pages)`
-            }));
-            
-        setBookOptions(genreBooks);
-        setStage(2);
+    const adminClosePoll = async (winner: string) => {
+        if (!activePoll || !isAdmin) return;
+        try {
+            await supabase.from('polls').update({
+                status: 'CLOSED',
+                winning_genre: winner
+            }).eq('id', activePoll.id);
+        } catch (error) {
+            console.error("Error closing poll:", error);
+        }
     };
 
-    const handleBookVote = (index: number) => {
-        if (bookVotedIndex !== null) return;
-        
-        setBookVotedIndex(index);
-        const percentages = generateSimulatedVotes(bookOptions.length, index);
-        
-        setTimeout(() => {
-            setBookResults(percentages);
-        }, 50);
+    const adminProceedToStage2 = async (winner: string) => {
+        if (!activePoll || !isAdmin) return;
+        try {
+            // Create the stage 2 poll
+            await supabase.from('polls').insert({
+                stage: 2,
+                status: 'OPEN',
+                winning_genre: winner
+            });
+        } catch (error) {
+            console.error("Error proceeding to stage 2:", error);
+        }
     };
 
-    const resetPoll = () => {
-        setStage(1);
-        setGenreVotedIndex(null);
-        setGenreResults([]);
-        setWinningGenre(null);
-        setBookVotedIndex(null);
-        setBookResults([]);
+    const adminResetPoll = async () => {
+        if (!isAdmin) return;
+        try {
+            await supabase.from('polls').insert({
+                stage: 1,
+                status: 'OPEN'
+            });
+        } catch (error) {
+            console.error("Error resetting poll:", error);
+        }
     };
 
-    if (stage === 1) {
+    if (loading) {
+        return <div className="poll-section"><p>Loading live poll data...</p></div>;
+    }
+
+    if (!activePoll) {
         return (
             <div className="poll-section">
-                <h3>Stage 1: Genre Vote</h3>
-                <p>Vote for the genre/vibe you'd like to read for our upcoming session:</p>
-                
-                <div className={`interactive-poll-container ${genreVotedIndex !== null ? 'has-voted' : ''}`}>
-                    {genreOptions.map((opt, index) => (
-                        <button 
-                            key={opt.title}
-                            className={`poll-option ${genreVotedIndex === index ? 'selected' : ''}`}
-                            onClick={() => handleGenreVote(index)}
-                        >
-                            <div 
-                                className="poll-result-bar" 
-                                style={{ width: genreResults[index] !== undefined ? `${genreResults[index]}%` : '0%' }}
-                            ></div>
-                            <div className="poll-option-content">
-                                <span className="poll-option-title">{opt.title}</span>
-                                <span className="poll-option-sub">{opt.subtitle}</span>
-                            </div>
-                            <div className="poll-percentage" style={{ opacity: genreVotedIndex !== null ? 1 : 0, transform: genreVotedIndex !== null ? 'translateX(0)' : 'translateX(10px)' }}>
-                                {genreResults[index] !== undefined ? `${genreResults[index]}%` : '0%'}
-                            </div>
-                        </button>
-                    ))}
-                </div>
-
-                {winningGenre && (
-                    <div style={{ marginTop: '2rem', textAlign: 'center', animation: 'fadeIn 0.5s ease-out' }}>
-                        <h3 style={{ color: 'var(--accent-color)', marginBottom: '1rem' }}>🏆 {winningGenre} won the vote!</h3>
-                        <button 
-                            onClick={proceedToStage2}
-                            style={{
-                                padding: '0.75rem 1.5rem',
-                                background: 'var(--accent-color)',
-                                color: 'white',
-                                border: 'none',
-                                borderRadius: '8px',
-                                fontSize: '1rem',
-                                fontWeight: 600,
-                                cursor: 'pointer',
-                                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                                transition: 'transform 0.2s, box-shadow 0.2s'
-                            }}
-                            onMouseOver={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-                            onMouseOut={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
-                        >
-                            Proceed to Stage 2: Book Voting ➡️
-                        </button>
-                    </div>
+                <p>No active poll found.</p>
+                {isAdmin && (
+                    <button onClick={adminResetPoll} className="upload-btn" style={{ marginTop: '1rem' }}>
+                        Create New Genre Poll
+                    </button>
                 )}
             </div>
         );
     }
 
-    // STAGE 2
+    // --- CALCULATE OPTIONS ---
+    let options: PollOption[] = [];
+    
+    if (activePoll.stage === 1) {
+        const genreCounts: Record<string, number> = {};
+        backlogBooks.forEach(b => {
+            genreCounts[b.genre] = (genreCounts[b.genre] || 0) + 1;
+        });
+        
+        const totalVotes = votes.length;
+        
+        options = Object.entries(genreCounts)
+            .sort((a, b) => b[1] - a[1])
+            .map(([genre, count]) => {
+                const optionVotes = votes.filter(v => v.option_name === genre);
+                const voteCount = optionVotes.length;
+                const percentage = totalVotes === 0 ? 0 : Math.round((voteCount / totalVotes) * 100);
+                
+                return {
+                    title: genre,
+                    subtitle: `${count} books available`,
+                    voteCount,
+                    percentage,
+                    voterProfiles: optionVotes.map(v => v.profiles)
+                };
+            });
+    } else {
+        // STAGE 2
+        const genreBooks = backlogBooks.filter(b => b.genre === activePoll.winning_genre);
+        const totalVotes = votes.length;
+        
+        options = genreBooks.map(b => {
+            const optionVotes = votes.filter(v => v.option_name === b.title);
+            const voteCount = optionVotes.length;
+            const percentage = totalVotes === 0 ? 0 : Math.round((voteCount / totalVotes) * 100);
+            
+            return {
+                title: b.title,
+                subtitle: `by ${b.author} (${b.pages} pages)`,
+                voteCount,
+                percentage,
+                voterProfiles: optionVotes.map(v => v.profiles)
+            };
+        });
+    }
+
+    // Sort options by vote count
+    options.sort((a, b) => b.voteCount - a.voteCount);
+
+    const userHasVoted = votes.some(v => v.user_id === userProfile?.id);
+    const isClosed = activePoll.status === 'CLOSED';
+    const winningOption = options.length > 0 ? options[0].title : '';
+
     return (
         <div className="poll-section">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h3>Stage 2: {winningGenre} Book Selection</h3>
-                <button 
-                    onClick={resetPoll}
-                    style={{ background: 'none', border: '1px solid var(--border-color)', padding: '0.5rem 1rem', borderRadius: '6px', color: 'var(--text-secondary)', cursor: 'pointer' }}
-                >
-                    ↩️ Back to Genres
-                </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                <div>
+                    <h3>{activePoll.stage === 1 ? 'Stage 1: Genre Vote' : `Stage 2: ${activePoll.winning_genre} Books`}</h3>
+                    <p style={{ color: 'var(--text-secondary)' }}>
+                        {isClosed ? 'Voting is closed.' : 'Live Multiplayer Voting! Tap to cast your vote.'}
+                    </p>
+                </div>
+                
+                {isAdmin && (
+                    <div style={{ display: 'flex', gap: '0.5rem', background: 'rgba(234, 179, 8, 0.1)', padding: '0.5rem', borderRadius: '8px', border: '1px solid rgba(234, 179, 8, 0.3)' }}>
+                        <span style={{ fontSize: '0.75rem', color: '#eab308', alignSelf: 'center', fontWeight: 'bold' }}>ADMIN CONTROLS</span>
+                        {!isClosed ? (
+                            <button onClick={() => adminClosePoll(winningOption)} style={{ background: '#ef4444', color: 'white', border: 'none', padding: '0.25rem 0.75rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' }}>
+                                Close Voting
+                            </button>
+                        ) : activePoll.stage === 1 ? (
+                            <button onClick={() => adminProceedToStage2(activePoll.winning_genre || winningOption)} style={{ background: '#10b981', color: 'white', border: 'none', padding: '0.25rem 0.75rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' }}>
+                                Proceed to Stage 2
+                            </button>
+                        ) : (
+                            <button onClick={adminResetPoll} style={{ background: '#3b82f6', color: 'white', border: 'none', padding: '0.25rem 0.75rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' }}>
+                                Start New Poll
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
             
-            <p>The tribe has spoken! Now, vote for which specific book we should read for the next session:</p>
-            
-            <div className={`interactive-poll-container ${bookVotedIndex !== null ? 'has-voted' : ''}`}>
-                {bookOptions.map((opt, index) => (
-                    <button 
-                        key={opt.title}
-                        className={`poll-option ${bookVotedIndex === index ? 'selected' : ''}`}
-                        onClick={() => handleBookVote(index)}
-                    >
-                        <div 
-                            className="poll-result-bar" 
-                            style={{ width: bookResults[index] !== undefined ? `${bookResults[index]}%` : '0%', background: 'linear-gradient(90deg, var(--accent-secondary), rgba(245, 158, 11, 0.4))' }}
-                        ></div>
-                        <div className="poll-option-content">
-                            <span className="poll-option-title">{opt.title}</span>
-                            <span className="poll-option-sub">{opt.subtitle}</span>
-                        </div>
-                        <div className="poll-percentage" style={{ opacity: bookVotedIndex !== null ? 1 : 0, transform: bookVotedIndex !== null ? 'translateX(0)' : 'translateX(10px)' }}>
-                            {bookResults[index] !== undefined ? `${bookResults[index]}%` : '0%'}
-                        </div>
-                    </button>
-                ))}
+            <div className={`interactive-poll-container ${(userHasVoted || isClosed) ? 'has-voted' : ''}`}>
+                {options.map((opt) => {
+                    const iVotedForThis = votes.some(v => v.user_id === userProfile?.id && v.option_name === opt.title);
+                    
+                    return (
+                        <button 
+                            key={opt.title}
+                            className={`poll-option ${iVotedForThis ? 'selected' : ''}`}
+                            onClick={() => handleVote(opt.title)}
+                            disabled={userHasVoted || isClosed}
+                        >
+                            <div 
+                                className="poll-result-bar" 
+                                style={{ 
+                                    width: `${opt.percentage}%`,
+                                    background: activePoll.stage === 2 ? 'linear-gradient(90deg, var(--accent-hover), rgba(245, 158, 11, 0.4))' : undefined
+                                }}
+                            ></div>
+                            <div className="poll-option-content" style={{ zIndex: 2 }}>
+                                <span className="poll-option-title">
+                                    {opt.title} {iVotedForThis && <span style={{ fontSize: '0.875rem', color: 'var(--accent)' }}>(Your Vote)</span>}
+                                </span>
+                                <span className="poll-option-sub">{opt.subtitle}</span>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', zIndex: 2 }}>
+                                {/* ADMIN VIEW: Show avatars of voters */}
+                                {isAdmin && opt.voterProfiles.length > 0 && (
+                                    <div style={{ display: 'flex', gap: '-8px' }}>
+                                        {opt.voterProfiles.map((p, idx) => (
+                                            <div key={idx} style={{ 
+                                                width: 24, height: 24, borderRadius: '50%', border: '2px solid var(--card-bg)',
+                                                background: 'var(--accent)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                fontSize: '10px', marginLeft: idx > 0 ? '-8px' : '0', overflow: 'hidden'
+                                            }}>
+                                                {p.avatar_url ? (
+                                                    <img src={p.avatar_url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                                ) : (
+                                                    p.display_name?.charAt(0).toUpperCase() || '?'
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                <div className="poll-percentage" style={{ opacity: (userHasVoted || isClosed) ? 1 : 0, transform: (userHasVoted || isClosed) ? 'translateX(0)' : 'translateX(10px)' }}>
+                                    {opt.percentage}%
+                                </div>
+                            </div>
+                        </button>
+                    )
+                })}
             </div>
 
-            {bookVotedIndex !== null && (
-                <div style={{ marginTop: '2rem', textAlign: 'center', animation: 'fadeIn 0.5s ease-out', padding: '2rem', background: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
-                    <h3>🎉 Voting Complete!</h3>
-                    <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>We have a winner for the next session!</p>
+            {isClosed && activePoll.stage === 1 && !isAdmin && (
+                <div style={{ marginTop: '2rem', textAlign: 'center', animation: 'fadeIn 0.5s ease-out' }}>
+                    <p style={{ color: 'var(--text-secondary)' }}>Voting is closed. Waiting for admin to proceed...</p>
                 </div>
             )}
         </div>

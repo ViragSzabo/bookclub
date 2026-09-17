@@ -4,6 +4,7 @@ import InteractivePoll from './components/InteractivePoll';
 import TravelingBookTracker from './components/TravelingBookTracker';
 import Auth from './components/Auth';
 import ProfileSettings from './components/ProfileSettings';
+import SubmitBookModal from './components/SubmitBookModal';
 import { supabase } from './lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 import type { Book, UserProfile } from './types';
@@ -33,6 +34,7 @@ const App: React.FC = () => {
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [authLoading, setAuthLoading] = useState(true);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
 
     const [readBooks, setReadBooks] = useState<Book[]>([]);
     const [backlogBooks, setBacklogBooks] = useState<Book[]>([]);
@@ -156,14 +158,30 @@ const App: React.FC = () => {
     }
 
     return (
-        <div className="container">
-            <header>
-                <div className="brand-row" style={{ alignItems: 'flex-start' }}>
-                    <div className="title-group">
-                        <h1>Book Club Hub 📖</h1>
-                        <p>Read archive, active recommendations, and monthly voting dashboard</p>
-                        <div className="badge-pill" style={{ marginTop: '0.5rem' }}>📍 Next Session: Oct. 13 at 18:30 | Stadkamer Centrum, Zwolle</div>
-                    </div>
+        <>
+            <div style={{ 
+                background: 'linear-gradient(90deg, var(--accent), var(--success))',
+                padding: '0.75rem',
+                textAlign: 'center',
+                fontWeight: 600,
+                color: 'white',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+            }}>
+                <span style={{ fontSize: '1.25rem' }}>📍</span>
+                Next Session: Oct. 13 at 18:30 — Stadkamer Centrum, Zwolle
+            </div>
+
+            <div className="container">
+                <header>
+                    <div className="brand-row" style={{ alignItems: 'flex-start' }}>
+                        <div className="title-group">
+                            <h1>Book Club Hub 📖</h1>
+                            <p>Read archive, active recommendations, and monthly voting dashboard</p>
+                        </div>
                     
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
                         <button 
@@ -266,17 +284,36 @@ const App: React.FC = () => {
                     <>
                         {(currentTab === 'read' || currentTab === 'backlog') && (
                             <>
-                                <div className="toolbar" id="toolbar">
-                                    <div className="search-input-wrap">
-                                        <span className="search-icon">🔍</span>
-                                        <input 
-                                            type="text" 
-                                            className="search-input"
-                                            placeholder="Search by title, author, or suggester..." 
-                                            value={activeFilters.searchQuery}
-                                            onChange={(e) => setActiveFilter('searchQuery', e.target.value)}
-                                        />
+                                <div className="toolbar" id="toolbar" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                                    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                                        <div className="search-input-wrap" style={{ flex: 1, margin: 0 }}>
+                                            <span className="search-icon">🔍</span>
+                                            <input 
+                                                type="text" 
+                                                className="search-input"
+                                                placeholder="Search by title, author, or suggester..." 
+                                                value={activeFilters.searchQuery}
+                                                onChange={(e) => setActiveFilter('searchQuery', e.target.value)}
+                                            />
+                                        </div>
+                                        {currentTab === 'backlog' && (
+                                            <button 
+                                                onClick={() => setIsSubmitModalOpen(true)}
+                                                style={{ 
+                                                    background: 'var(--accent)', color: 'white', border: 'none', 
+                                                    padding: '0.875rem 1.5rem', borderRadius: '8px', fontWeight: 600, 
+                                                    cursor: 'pointer', fontSize: '0.9rem', whiteSpace: 'nowrap',
+                                                    boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
+                                                    transition: 'transform 0.2s'
+                                                }}
+                                                onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-1px)'}
+                                                onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                                            >
+                                                + Add Book
+                                            </button>
+                                        )}
                                     </div>
+
                                     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                                         <select 
                                             className="filter-select"
@@ -313,6 +350,7 @@ const App: React.FC = () => {
                                         </select>
                                     </div>
                                 </div>
+
                                 <BookList 
                                     books={activeList}
                                     searchQuery={activeFilters.searchQuery}
@@ -342,7 +380,18 @@ const App: React.FC = () => {
                     onProfileUpdated={(newProfile) => setUserProfile(newProfile)}
                 />
             )}
+
+            {isSubmitModalOpen && userProfile && (
+                <SubmitBookModal 
+                    userProfile={userProfile}
+                    onClose={() => setIsSubmitModalOpen(false)}
+                    onBookSubmitted={(newBook) => {
+                        setBacklogBooks(prev => [...prev, newBook].sort((a, b) => a.id - b.id));
+                    }}
+                />
+            )}
         </div>
+        </>
     );
 };
 

@@ -1,54 +1,76 @@
-# 📖 Book Club Dashboard & Tracker
+# Zwolle Expats Book Club 📖
 
-Welcome to our Book Club's digital headquarters! This dashboard is designed to track the books we've read, vote on upcoming genres/vibes, manage our active wishlist (backlog), and track our physical traveling book as it passes between members.
+Welcome to the ultimate **Zwolle Expats Book Club** web application! What started as a simple static dashboard has evolved into a fully functional, real-time, multiplayer web application powered by React and Supabase.
 
-## ✨ Features
+## 🌟 Features
 
-- **📚 Read Archive**: A beautiful grid displaying every book our club has read, complete with club ratings, page counts, and the member who suggested it.
-- **💡 Active Backlog**: Our ongoing wishlist of candidates for future reading sessions.
-- **🎛️ Advanced Filtering & Sorting**: Dynamically search, filter by genre, and sort by page length or rating. The app features isolated memory states, so filtering your backlog won't ruin your read archive view!
-- **🗳️ Two-Stage Interactive Polls**: A dynamic voting dashboard! First, vote on the overarching genre. When a winner is declared, the poll transforms to let you vote on the exact books belonging to that winning genre.
-- **🎒 Traveling Book Tracker**: A dedicated timeline to track our physical traveling short novel (*The Apple Pie Ice Cream Parlor*), showing exactly who holds it currently.
-- **📊 Dynamic Statistics**: Real-time calculations of our club's reading habits, average ratings, and top-rated picks.
+### 🔐 Secure Authentication & Profiles
+- **Member Login**: The dashboard is completely private. Users must create an account and log in to view the club's reading history or vote.
+- **Custom Profiles**: Members can upload custom profile pictures (stored securely in a Supabase cloud bucket) and set their display names.
+- **Role-Based Access**: The first registered user is automatically crowned the **ADMIN**. Admins have special privileges to manage polls and see exactly how members are voting.
 
-## 🚀 Tech Stack
+### 🗳️ Live Multiplayer Polling
+- **Real-Time Votes**: The "Interactive Polls" tab is a live, multiplayer voting system. When a member casts a vote, the percentage bars instantly update on every other member's screen in real-time, without refreshing the page!
+- **Admin Controls**: Admins see a special control panel allowing them to "Close Voting" and "Proceed to Stage 2". 
+- **Voter Tracking**: Admins can see the avatars of the exact members who voted for each specific option, while regular users only see anonymous percentages.
 
-This project is an enterprise-grade cloud application:
-- **React 18** (UI Component Library)
-- **TypeScript** (Static Typing for robust data structures)
-- **Vite** (Lightning-fast Build Tool & Dev Server)
-- **Supabase / PostgreSQL** (Live Cloud Database powering all the books and timelines)
-- **Vanilla CSS** (Custom styling with CSS Variables, Flexbox, Grid, and Glassmorphism aesthetics)
+### 🎒 The Traveling Book Tracker
+- **Dynamic Timeline**: The club's physical traveling book has a gorgeous, interactive timeline showing its journey across Zwolle.
+- **Log Handoffs**: The current holder of the book can log into the dashboard, click "Pass the Book", and officially record the handoff to the next member. The timeline automatically updates with the new holder's name and date.
 
-## 🛠️ How to Run Locally
+### 📚 Active Backlog & Submissions
+- **Book Submissions**: Members can submit new book recommendations directly from the UI. The books are immediately saved to the cloud database and instantly appear in the backlog for the next voting cycle.
+- **Advanced Filtering**: Sort and filter the archive and backlog by Genre, Page Count, Alphabetical Order, or Rating. The dashboard independently remembers your filter settings for each tab.
 
-Since this is a modern React application connected to Supabase, you will need [Node.js](https://nodejs.org/) installed on your machine.
+## 🛠️ Tech Stack
 
-1. **Open your terminal** and navigate to the project folder.
-2. **Install dependencies** (only required the first time):
+This project is built with a modern, enterprise-grade technology stack:
+
+- **Frontend**: React 18, TypeScript, Vite
+- **Styling**: Pure, artisanal Vanilla CSS (with modern CSS variables and glassmorphism)
+- **Backend & Database**: Supabase (PostgreSQL)
+- **Authentication**: Supabase Auth (Email/Password)
+- **Storage**: Supabase Storage Buckets
+- **Real-Time Engine**: Supabase Realtime (Postgres Changes)
+
+## 🚀 Getting Started (Development)
+
+If you are cloning this repository to work on it locally:
+
+1. **Install Dependencies**:
    ```bash
    npm install
    ```
-3. Ensure you have your `.env.local` file configured with your Supabase API keys.
-4. **Start the development server**:
+2. **Environment Variables**:
+   Create a `.env.local` file in the root directory and add your Supabase keys:
+   ```env
+   VITE_SUPABASE_URL=your_project_url
+   VITE_SUPABASE_ANON_KEY=your_anon_key
+   DIRECT_URL=your_database_connection_string
+   ```
+3. **Run the Development Server**:
    ```bash
    npm run dev
    ```
-5. **Open your browser** and visit the local URL provided in the terminal (usually `http://localhost:5173`). 
 
-## 🔮 Future Plans & Roadmap
+## ☁️ Database Architecture
 
-Now that we have successfully migrated to a live Supabase database, here is the vision for the next evolution of the dashboard:
+The backend consists of five highly secure, interconnected PostgreSQL tables:
 
-1. **User Accounts & Authentication (Login / Logout)**
-   - Allow members to log in to their own accounts using Supabase Auth.
-   - Members will be able to track their own personal ratings for the books we read, and leave reviews or discussion notes.
-2. **Live Multiplayer Polling**
-   - Hook the Interactive Poll up to the database so members can vote from their own phones and see live, real-time results rather than simulated votes.
-3. **Interactive Traveling Book Passing**
-   - Add a "Pass to next member" button in the UI that updates the database timeline automatically, rather than manually updating the database via the Supabase Table Editor.
-4. **Submit New Books via UI**
-   - Provide a form for authenticated members to submit new book recommendations directly into the Active Backlog.
+1. `books`: Stores all read books and active backlog candidates.
+2. `profiles`: Automatically created when a user signs up. Stores their role (`ADMIN`/`USER`), display name, and avatar URL.
+3. `polls`: Manages the state of the active voting session (Stage 1 or Stage 2) and the winning genre.
+4. `votes`: Tracks exactly who voted for what, tied to the `polls` and `profiles` tables.
+5. `traveling_history`: Logs the chronological journey of the physical traveling book.
+
+*All tables are strictly protected by Row Level Security (RLS) policies to ensure data privacy and integrity.*
+
+## 🔮 Future Roadmap
+
+Even though the dashboard is fully functional, here are a few ideas for future expansion:
+- **Google Books API Integration**: Automatically fetch book descriptions and cover images when a user clicks on a book in the backlog, saving members from manually typing descriptions.
+- **Member Reviews**: Add a feature for members to leave personal ratings and written reviews on books in the "Read Archive".
 
 ---
-*Built with ❤️ for the best Book Club ever.*
+
+Created with ❤️ for the Expats Zwolle Book Club!

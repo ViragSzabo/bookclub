@@ -7,6 +7,7 @@ interface BookListProps {
     searchQuery: string;
     genreFilter: string;
     pageFilter: string;
+    sortBy?: string;
     currentTab: string;
 }
 
@@ -15,8 +16,10 @@ const BookList: React.FC<BookListProps> = ({
     searchQuery,
     genreFilter,
     pageFilter,
+    sortBy = 'DEFAULT',
     currentTab,
 }) => {
+    // 1. Filter the books
     const filtered = books.filter((book) => {
         const query = searchQuery.toLowerCase();
         const matchesQuery =
@@ -34,7 +37,26 @@ const BookList: React.FC<BookListProps> = ({
         return matchesQuery && matchesGenre && matchesPage;
     });
 
-    if (filtered.length === 0) {
+    // 2. Sort the filtered books
+    const sorted = [...filtered].sort((a, b) => {
+        switch (sortBy) {
+            case 'TITLE_AZ': 
+                return a.title.localeCompare(b.title);
+            case 'AUTHOR_AZ': 
+                return a.author.localeCompare(b.author);
+            case 'RATING_HIGH': 
+                return (b.rating || 0) - (a.rating || 0);
+            case 'PAGES_SHORT': 
+                return a.pages - b.pages;
+            case 'PAGES_LONG': 
+                return b.pages - a.pages;
+            case 'DEFAULT':
+            default:
+                return 0; // Maintain original order (which is ID order as set in App.tsx)
+        }
+    });
+
+    if (sorted.length === 0) {
         return (
             <div className="empty-state">
                 <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📭</div>
@@ -48,7 +70,7 @@ const BookList: React.FC<BookListProps> = ({
 
     return (
         <div className="books-grid">
-            {filtered.map((book, index) => (
+            {sorted.map((book, index) => (
                 <BookCard
                     key={book.id}
                     book={book}

@@ -5,11 +5,26 @@ import TravelingBookTracker from './components/TravelingBookTracker';
 import { supabase } from './lib/supabase';
 import type { Book } from './types';
 
+interface FilterState {
+    searchQuery: string;
+    genreFilter: string;
+    pageFilter: string;
+    sortBy: string;
+}
+
+const initialFilters: FilterState = {
+    searchQuery: '',
+    genreFilter: 'ALL',
+    pageFilter: 'ALL',
+    sortBy: 'DEFAULT'
+};
+
 const App: React.FC = () => {
     const [currentTab, setCurrentTab] = useState<'read' | 'backlog' | 'polls' | 'traveling'>('read');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [genreFilter, setGenreFilter] = useState('ALL');
-    const [pageFilter, setPageFilter] = useState('ALL');
+    
+    // Separate filter states
+    const [readFilters, setReadFilters] = useState<FilterState>(initialFilters);
+    const [backlogFilters, setBacklogFilters] = useState<FilterState>(initialFilters);
 
     const [readBooks, setReadBooks] = useState<Book[]>([]);
     const [backlogBooks, setBacklogBooks] = useState<Book[]>([]);
@@ -44,19 +59,24 @@ const App: React.FC = () => {
     }, []);
 
     const activeList = currentTab === 'read' ? readBooks : backlogBooks;
+    const activeFilters = currentTab === 'read' ? readFilters : backlogFilters;
+
+    const setActiveFilter = (key: keyof FilterState, value: string) => {
+        if (currentTab === 'read') {
+            setReadFilters(prev => ({ ...prev, [key]: value }));
+        } else {
+            setBacklogFilters(prev => ({ ...prev, [key]: value }));
+        }
+    };
 
     const availableGenres = useMemo(() => {
         return Array.from(new Set(activeList.map(b => b.genre))).sort();
     }, [activeList]);
 
-    // Handle changing tabs and resetting filters if the genre isn't available
     const handleTabSwitch = (tab: 'read' | 'backlog' | 'polls' | 'traveling') => {
         setCurrentTab(tab);
-        const newList = tab === 'read' ? readBooks : backlogBooks;
-        const newGenres = Array.from(new Set(newList.map(b => b.genre)));
-        if (!newGenres.includes(genreFilter) && genreFilter !== 'ALL') {
-            setGenreFilter('ALL');
-        }
+        // We no longer forcefully reset genre filters when switching tabs,
+        // because each tab has its own isolated memory state!
     };
 
     // Calculate dynamic statistics
@@ -164,15 +184,15 @@ const App: React.FC = () => {
                                             type="text" 
                                             className="search-input"
                                             placeholder="Search by title, author, or suggester..." 
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            value={activeFilters.searchQuery}
+                                            onChange={(e) => setActiveFilter('searchQuery', e.target.value)}
                                         />
                                     </div>
                                     <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                                         <select 
                                             className="filter-select"
-                                            value={genreFilter}
-                                            onChange={(e) => setGenreFilter(e.target.value)}
+                                            value={activeFilters.genreFilter}
+                                            onChange={(e) => setActiveFilter('genreFilter', e.target.value)}
                                         >
                                             <option value="ALL">All Genres</option>
                                             {availableGenres.map(g => (
@@ -181,21 +201,35 @@ const App: React.FC = () => {
                                         </select>
                                         <select 
                                             className="filter-select"
-                                            value={pageFilter}
-                                            onChange={(e) => setPageFilter(e.target.value)}
+                                            value={activeFilters.pageFilter}
+                                            onChange={(e) => setActiveFilter('pageFilter', e.target.value)}
                                         >
                                             <option value="ALL">All Page Lengths</option>
                                             <option value="SHORT">&lt; 200 pages</option>
                                             <option value="SWEET">200 – 400 pages (Guideline)</option>
                                             <option value="LONG">&gt; 400 pages (Long)</option>
                                         </select>
+                                        <select 
+                                            className="filter-select sort-select"
+                                            value={activeFilters.sortBy}
+                                            onChange={(e) => setActiveFilter('sortBy', e.target.value)}
+                                            style={{ border: '1px solid var(--accent-color)' }}
+                                        >
+                                            <option value="DEFAULT">Default Order</option>
+                                            <option value="TITLE_AZ">Title (A-Z)</option>
+                                            <option value="AUTHOR_AZ">Author (A-Z)</option>
+                                            {currentTab === 'read' && <option value="RATING_HIGH">Highest Rated</option>}
+                                            <option value="PAGES_SHORT">Pages: Short to Long</option>
+                                            <option value="PAGES_LONG">Pages: Long to Short</option>
+                                        </select>
                                     </div>
                                 </div>
                                 <BookList 
                                     books={activeList}
-                                    searchQuery={searchQuery}
-                                    genreFilter={genreFilter}
-                                    pageFilter={pageFilter}
+                                    searchQuery={activeFilters.searchQuery}
+                                    genreFilter={activeFilters.genreFilter}
+                                    pageFilter={activeFilters.pageFilter}
+                                    sortBy={activeFilters.sortBy}
                                     currentTab={currentTab}
                                 />
                             </>

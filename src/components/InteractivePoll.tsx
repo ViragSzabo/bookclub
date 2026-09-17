@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BACKLOG_BOOKS } from '../data/backlog_books';
+import type { Book } from '../types';
 
 interface PollOption {
     title: string;
@@ -29,14 +29,18 @@ function generateSimulatedVotes(optionsCount: number, selectedIndex: number): nu
     return percentages;
 }
 
-const InteractivePoll: React.FC = () => {
+interface InteractivePollProps {
+    backlogBooks: Book[];
+}
+
+const InteractivePoll: React.FC<InteractivePollProps> = ({ backlogBooks }) => {
     const [options, setOptions] = useState<PollOption[]>([]);
     const [votedIndex, setVotedIndex] = useState<number | null>(null);
     const [results, setResults] = useState<number[]>([]);
 
     useEffect(() => {
         const genreCounts: Record<string, number> = {};
-        BACKLOG_BOOKS.forEach(b => {
+        backlogBooks.forEach(b => {
             genreCounts[b.genre] = (genreCounts[b.genre] || 0) + 1;
         });
 
@@ -48,7 +52,7 @@ const InteractivePoll: React.FC = () => {
             }));
             
         setOptions(topGenres);
-    }, []);
+    }, [backlogBooks]);
 
     const handleVote = (index: number) => {
         if (votedIndex !== null) return;

@@ -36,7 +36,10 @@ const App: React.FC = () => {
     const [authLoading, setAuthLoading] = useState(true);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
-    const [isResettingPassword, setIsResettingPassword] = useState(false);
+    // Detect password recovery from URL hash immediately on page load
+    const [isResettingPassword, setIsResettingPassword] = useState(() => {
+        return window.location.hash.includes('type=recovery');
+    });
 
     const [readBooks, setReadBooks] = useState<Book[]>([]);
     const [backlogBooks, setBacklogBooks] = useState<Book[]>([]);
@@ -150,16 +153,21 @@ const App: React.FC = () => {
         ? readBooks[readBooks.length - 1].title 
         : "None yet";
 
+    // Show password reset modal immediately if coming from a recovery link
+    if (isResettingPassword) {
+        return <ResetPasswordModal onClose={() => {
+            setIsResettingPassword(false);
+            // Clear the hash from URL so refresh doesn't re-trigger reset mode
+            window.location.hash = '';
+        }} />;
+    }
+
     if (authLoading) {
         return (
             <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-color)' }}>
                 <h2>Loading secure dashboard... ⏳</h2>
             </div>
         );
-    }
-
-    if (isResettingPassword) {
-        return <ResetPasswordModal onClose={() => setIsResettingPassword(false)} />;
     }
 
     if (!session) {

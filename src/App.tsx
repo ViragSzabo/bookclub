@@ -5,6 +5,7 @@ import TravelingBookTracker from './components/TravelingBookTracker';
 import Auth from './components/Auth';
 import ProfileSettings from './components/ProfileSettings';
 import SubmitBookModal from './components/SubmitBookModal';
+import ResetPasswordModal from './components/ResetPasswordModal';
 import { supabase } from './lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 import type { Book, UserProfile } from './types';
@@ -35,6 +36,7 @@ const App: React.FC = () => {
     const [authLoading, setAuthLoading] = useState(true);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+    const [isResettingPassword, setIsResettingPassword] = useState(false);
 
     const [readBooks, setReadBooks] = useState<Book[]>([]);
     const [backlogBooks, setBacklogBooks] = useState<Book[]>([]);
@@ -49,7 +51,10 @@ const App: React.FC = () => {
             if (!session) setAuthLoading(false);
         });
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'PASSWORD_RECOVERY') {
+                setIsResettingPassword(true);
+            }
             setSession(session);
             if (!session) setAuthLoading(false);
         });
@@ -389,6 +394,10 @@ const App: React.FC = () => {
                         setBacklogBooks(prev => [...prev, newBook].sort((a, b) => a.id - b.id));
                     }}
                 />
+            )}
+
+            {isResettingPassword && (
+                <ResetPasswordModal onClose={() => setIsResettingPassword(false)} />
             )}
         </div>
         </>

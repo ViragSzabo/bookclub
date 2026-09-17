@@ -5,7 +5,7 @@ const Auth: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [isSignUp, setIsSignUp] = useState(false);
+    const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login');
     const [message, setMessage] = useState<{ text: string; type: 'error' | 'success' } | null>(null);
 
     const handleAuth = async (e: React.FormEvent) => {
@@ -16,19 +16,26 @@ const Auth: React.FC = () => {
         try {
             if (!supabase) throw new Error("Database connection not initialized.");
 
-            if (isSignUp) {
+            if (mode === 'signup') {
                 const { error } = await supabase.auth.signUp({
                     email,
                     password,
                 });
                 if (error) throw error;
                 setMessage({ text: 'Account created! You are now logged in.', type: 'success' });
-            } else {
+            } else if (mode === 'login') {
                 const { error } = await supabase.auth.signInWithPassword({
                     email,
                     password,
                 });
                 if (error) throw error;
+            } else if (mode === 'reset') {
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin,
+                });
+                if (error) throw error;
+                setMessage({ text: 'Password reset link sent to your email!', type: 'success' });
+                // Do NOT redirect or change mode automatically, let them read the success message
             }
         } catch (error: any) {
             setMessage({ text: error.message || 'An error occurred', type: 'error' });
@@ -63,30 +70,51 @@ const Auth: React.FC = () => {
                         />
                     </div>
                     
-                    <div className="form-group">
-                        <label>Password</label>
-                        <input
-                            type="password"
-                            placeholder="••••••••"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
+                    {mode !== 'reset' && (
+                        <div className="form-group">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <label style={{ marginBottom: 0 }}>Password</label>
+                                {mode === 'login' && (
+                                    <button 
+                                        type="button" 
+                                        onClick={() => { setMode('reset'); setMessage(null); }}
+                                        style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: '0.8rem', cursor: 'pointer', padding: 0 }}
+                                    >
+                                        Forgot Password?
+                                    </button>
+                                )}
+                            </div>
+                            <input
+                                type="password"
+                                placeholder="••••••••"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                style={{ marginTop: '0.5rem' }}
+                            />
+                        </div>
+                    )}
                     
                     <button type="submit" className="auth-submit-btn" disabled={loading}>
-                        {loading ? 'Processing...' : isSignUp ? 'Create Account' : 'Sign In'}
+                        {loading 
+                            ? 'Processing...' 
+                            : mode === 'signup' 
+                                ? 'Create Account' 
+                                : mode === 'reset'
+                                    ? 'Send Reset Link'
+                                    : 'Sign In'
+                        }
                     </button>
                 </form>
                 
                 <div className="auth-toggle">
-                    {isSignUp ? "Already a member? " : "Not a member yet? "}
+                    {mode === 'signup' ? "Already a member? " : mode === 'reset' ? "Remember your password? " : "Not a member yet? "}
                     <button 
                         type="button" 
-                        onClick={() => { setIsSignUp(!isSignUp); setMessage(null); }}
+                        onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }}
                         className="auth-toggle-btn"
                     >
-                        {isSignUp ? 'Sign In' : 'Create an Account'}
+                        {mode === 'signup' ? 'Sign In' : mode === 'reset' ? 'Back to Sign In' : 'Create an Account'}
                     </button>
                 </div>
             </div>

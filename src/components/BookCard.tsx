@@ -1,21 +1,57 @@
-import React from 'react';
-import type { Book } from '../types';
+import React, { useState } from 'react';
+import type { Book, UserProfile } from '../types';
 
 interface BookCardProps {
     book: Book;
     index: number;
     currentTab: string;
+    userProfile?: UserProfile | null;
+    onDeleteBook?: (bookId: number) => void;
 }
 
-const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab }) => {
+const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfile, onDeleteBook }) => {
+    const [isDeleting, setIsDeleting] = useState(false);
     const isLong = book.pages > 400;
     const animationDelay = `${(index * 0.05).toFixed(2)}s`;
 
+    const isAdmin = userProfile?.role === 'ADMIN';
+    const isOwner = Boolean(userProfile?.display_name) &&
+        book.suggester?.trim().toLowerCase() === userProfile?.display_name?.trim().toLowerCase();
+
+    const canDelete = isAdmin || isOwner;
+
+    const handleDelete = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (!onDeleteBook) return;
+
+        const confirmMessage = isOwner
+            ? `Are you sure you want to remove your recommendation "${book.title}"?`
+            : `Admin action: Are you sure you want to delete "${book.title}"?`;
+
+        if (window.confirm(confirmMessage)) {
+            setIsDeleting(true);
+            await onDeleteBook(book.id);
+        }
+    };
+
     return (
-        <div className="book-card" style={{ animationDelay }}>
+        <div className="book-card" style={{ animationDelay, opacity: isDeleting ? 0.4 : undefined }}>
             <div>
                 <div className="book-card-header">
-                    <span className="book-order">#{book.id}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <span className="book-order">#{book.id}</span>
+                        {canDelete && (
+                            <button
+                                type="button"
+                                className="delete-book-btn"
+                                onClick={handleDelete}
+                                disabled={isDeleting}
+                                title={isOwner ? "Remove your recommendation" : "Delete book (Admin)"}
+                            >
+                                {isDeleting ? '...' : '🗑️ Remove'}
+                            </button>
+                        )}
+                    </div>
                     {book.rating && (
                         <span className="rating-badge">★ {book.rating.toFixed(2)}</span>
                     )}
@@ -37,8 +73,8 @@ const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab }) => {
                     {currentTab === 'read'
                         ? 'Completed'
                         : isLong
-                        ? '⚠️ > 400 pages'
-                        : '✅ ≤ 400 guideline'}
+                            ? '⚠️ > 400 pages'
+                            : '✅ ≤ 400 guideline'}
                 </span>
                 {book.rating ? (
                     <span style={{ fontWeight: 600, color: '#facc15', display: 'flex', alignItems: 'center', gap: '4px' }}>

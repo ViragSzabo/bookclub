@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Book } from '../types';
+import type { Book, UserProfile } from '../types';
 import BookCard from './BookCard';
 
 interface BookListProps {
@@ -9,6 +9,8 @@ interface BookListProps {
     pageFilter: string;
     sortBy?: string;
     currentTab: string;
+    userProfile?: UserProfile | null;
+    onDeleteBook?: (bookId: number) => void;
 }
 
 const BookList: React.FC<BookListProps> = ({
@@ -18,6 +20,8 @@ const BookList: React.FC<BookListProps> = ({
     pageFilter,
     sortBy = 'DEFAULT',
     currentTab,
+    userProfile,
+    onDeleteBook,
 }) => {
     // 1. Filter the books
     const filtered = books.filter((book) => {
@@ -40,19 +44,19 @@ const BookList: React.FC<BookListProps> = ({
     // 2. Sort the filtered books
     const sorted = [...filtered].sort((a, b) => {
         switch (sortBy) {
-            case 'TITLE_AZ': 
+            case 'TITLE_AZ':
                 return a.title.localeCompare(b.title);
-            case 'AUTHOR_AZ': 
+            case 'AUTHOR_AZ':
                 return a.author.localeCompare(b.author);
-            case 'RATING_HIGH': 
+            case 'RATING_HIGH':
                 return (b.rating || 0) - (a.rating || 0);
-            case 'PAGES_SHORT': 
+            case 'PAGES_SHORT':
                 return a.pages - b.pages;
-            case 'PAGES_LONG': 
+            case 'PAGES_LONG':
                 return b.pages - a.pages;
             case 'DEFAULT':
             default:
-                return 0; // Maintain original order (which is ID order as set in App.tsx)
+                return 0;
         }
     });
 
@@ -76,6 +80,8 @@ const BookList: React.FC<BookListProps> = ({
                     book={book}
                     index={index}
                     currentTab={currentTab}
+                    userProfile={userProfile}
+                    onDeleteBook={onDeleteBook}
                 />
             ))}
         </div>

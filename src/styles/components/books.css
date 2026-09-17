@@ -118,3 +118,30 @@
     border-radius: 0.5rem;
     border: 1px solid rgba(250, 204, 21, 0.2);
 }
+
+.delete-book-btn {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+    border-radius: 0.5rem;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.delete-book-btn:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.3);
+    color: #ffffff;
+    border-color: #ef4444;
+    transform: scale(1.05);
+}
+
+.delete-book-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

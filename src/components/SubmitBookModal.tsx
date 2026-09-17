@@ -40,7 +40,7 @@ const SubmitBookModal: React.FC<SubmitBookModalProps> = ({ userProfile, onClose,
 
             if (error) throw error;
 
-            setMessage({ text: 'Book successfully added to the backlog!', type: 'success' });
+            setMessage({ text: 'Book successfully added to your wishlist!', type: 'success' });
             onBookSubmitted(data as Book);
             setTimeout(onClose, 1500);
         } catch (error: any) {
@@ -98,7 +98,7 @@ const SubmitBookModal: React.FC<SubmitBookModalProps> = ({ userProfile, onClose,
                             required
                         />
                     </div>
-                    
+
                     <div className="form-group" style={{ marginBottom: '1rem' }}>
                         <label>Genre / Vibe</label>
                         <input
@@ -115,7 +115,7 @@ const SubmitBookModal: React.FC<SubmitBookModalProps> = ({ userProfile, onClose,
                             Cancel
                         </button>
                         <button type="submit" className="save-btn" disabled={loading}>
-                            {loading ? 'Submitting...' : 'Add to Backlog'}
+                            {loading ? 'Submitting...' : 'Add to Wishlist'}
                         </button>
                     </div>
                 </form>

@@ -86,8 +86,6 @@ const TravelingBookTracker: React.FC = () => {
         );
     }
 
-    const currentHolder = history.find(h => h.current)?.name || "Unknown";
-
     return (
         <div className="traveling-card">
             <div className="traveling-header">

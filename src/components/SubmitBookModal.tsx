@@ -107,24 +107,26 @@ const SubmitBookModal: React.FC<SubmitBookModalProps> = ({ userProfile, onClose,
                             required
                             style={{
                                 width: '100%',
-                                padding: '0.75rem',
+                                padding: '0.875rem 1rem',
                                 borderRadius: '8px',
                                 border: '1px solid var(--border-color)',
-                                background: 'var(--bg-color)',
-                                color: 'var(--text-primary)',
-                                fontSize: '1rem'
+                                background: '#1f2937',
+                                color: '#f3f4f6',
+                                fontSize: '1rem',
+                                outline: 'none',
+                                cursor: 'pointer'
                             }}
                         >
-                            <option value="">Select a Genre...</option>
-                            <option value="Classics">Classics</option>
-                            <option value="Contemporary Fiction">Contemporary Fiction</option>
-                            <option value="Fantasy & Magic">Fantasy & Magic</option>
-                            <option value="Historical">Historical Fiction</option>
-                            <option value="Literary Fiction">Literary Fiction</option>
-                            <option value="Mystery & Thriller">Mystery & Thriller</option>
-                            <option value="Non-Fiction & Memoir">Non-Fiction & Memoir</option>
-                            <option value="Romance">Romance</option>
-                            <option value="Sci-Fi & Dystopian">Sci-Fi & Dystopian</option>
+                            <option value="" style={{ background: '#111827', color: '#9ca3af' }}>Select a Genre...</option>
+                            <option value="Classics" style={{ background: '#111827', color: '#f3f4f6' }}>Classics</option>
+                            <option value="Contemporary Fiction" style={{ background: '#111827', color: '#f3f4f6' }}>Contemporary Fiction</option>
+                            <option value="Fantasy & Magic" style={{ background: '#111827', color: '#f3f4f6' }}>Fantasy & Magic</option>
+                            <option value="Historical" style={{ background: '#111827', color: '#f3f4f6' }}>Historical Fiction</option>
+                            <option value="Literary Fiction" style={{ background: '#111827', color: '#f3f4f6' }}>Literary Fiction</option>
+                            <option value="Mystery & Thriller" style={{ background: '#111827', color: '#f3f4f6' }}>Mystery & Thriller</option>
+                            <option value="Non-Fiction & Memoir" style={{ background: '#111827', color: '#f3f4f6' }}>Non-Fiction & Memoir</option>
+                            <option value="Romance" style={{ background: '#111827', color: '#f3f4f6' }}>Romance</option>
+                            <option value="Sci-Fi & Dystopian" style={{ background: '#111827', color: '#f3f4f6' }}>Sci-Fi & Dystopian</option>
                         </select>
                     </div>
 

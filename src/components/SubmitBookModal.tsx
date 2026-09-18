@@ -101,13 +101,31 @@ const SubmitBookModal: React.FC<SubmitBookModalProps> = ({ userProfile, onClose,
 
                     <div className="form-group" style={{ marginBottom: '1rem' }}>
                         <label>Genre / Vibe</label>
-                        <input
-                            type="text"
-                            placeholder="e.g. High Fantasy"
+                        <select
                             value={genre}
                             onChange={(e) => setGenre(e.target.value)}
                             required
-                        />
+                            style={{
+                                width: '100%',
+                                padding: '0.75rem',
+                                borderRadius: '8px',
+                                border: '1px solid var(--border-color)',
+                                background: 'var(--bg-color)',
+                                color: 'var(--text-primary)',
+                                fontSize: '1rem'
+                            }}
+                        >
+                            <option value="">Select a Genre...</option>
+                            <option value="Classics">Classics</option>
+                            <option value="Contemporary Fiction">Contemporary Fiction</option>
+                            <option value="Fantasy & Magic">Fantasy & Magic</option>
+                            <option value="Historical">Historical Fiction</option>
+                            <option value="Literary Fiction">Literary Fiction</option>
+                            <option value="Mystery & Thriller">Mystery & Thriller</option>
+                            <option value="Non-Fiction & Memoir">Non-Fiction & Memoir</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Sci-Fi & Dystopian">Sci-Fi & Dystopian</option>
+                        </select>
                     </div>
 
                     <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>

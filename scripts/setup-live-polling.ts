@@ -52,7 +52,7 @@ async function setupDatabase() {
                 user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
                 option_name VARCHAR(255) NOT NULL,
                 created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE(poll_id, user_id) -- One vote per poll per user
+                UNIQUE(poll_id, user_id, option_name) -- Up to one vote per option per user
             );
         `);
 
@@ -129,6 +129,28 @@ async function setupDatabase() {
 
         await client.query(`DROP POLICY IF EXISTS "Users can vote" ON votes;`);
         await client.query(`CREATE POLICY "Users can vote" ON votes FOR INSERT WITH CHECK (auth.uid() = user_id);`);
+
+        await client.query(`DROP POLICY IF EXISTS "Users can delete their own votes" ON votes;`);
+        await client.query(`CREATE POLICY "Users can delete their own votes" ON votes FOR DELETE USING (auth.uid() = user_id);`);
+
+        // Database Trigger: Enforce max 3 votes per user per poll
+        await client.query(`
+            CREATE OR REPLACE FUNCTION check_max_votes_per_user()
+            RETURNS TRIGGER AS $$
+            BEGIN
+                IF (SELECT COUNT(*) FROM votes WHERE poll_id = NEW.poll_id AND user_id = NEW.user_id) >= 3 THEN
+                    RAISE EXCEPTION 'User cannot cast more than 3 votes per poll';
+                END IF;
+                RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql;
+
+            DROP TRIGGER IF EXISTS trigger_check_max_votes ON votes;
+            CREATE TRIGGER trigger_check_max_votes
+            BEFORE INSERT ON votes
+            FOR EACH ROW
+            EXECUTE FUNCTION check_max_votes_per_user();
+        `);
 
         // Insert an initial open poll if none exists
         console.log("Creating initial poll...");

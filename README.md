@@ -10,7 +10,8 @@ Welcome to the ultimate **Zwolle Expats Book Club** web application! What starte
 - **Role-Based Access**: The first registered user is automatically crowned the **ADMIN**. Admins have special privileges to manage polls and see exactly how members are voting.
 
 ### 🗳️ Live Multiplayer Polling
-- **Real-Time Votes**: The "Interactive Polls" tab is a live, multiplayer voting system. When a member casts a vote, the percentage bars instantly update on every other member's screen in real-time, without refreshing the page!
+- **Multi-Choice Voting**: Members can now vote for up to 3 options (genres in Stage 1 and books in Stage 2). Each option can be tapped to vote and tapped again to remove or change a pick.
+- **Vote Budget & Real-Time Sync**: A live indicator shows how many of your 3 votes you have cast, and percentages update on every member's screen in real-time as votes are added or removed!
 - **Admin Controls**: Admins see a special control panel allowing them to "Close Voting" and "Proceed to Stage 2". 
 - **Voter Tracking**: Admins can see the avatars of the exact members who voted for each specific option, while regular users only see anonymous percentages.
 

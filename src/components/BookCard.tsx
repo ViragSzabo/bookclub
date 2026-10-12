@@ -36,6 +36,10 @@ const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfil
         }
     };
 
+    const isSpookyGenre = ['horror', 'thriller', 'mystery', 'gothic', 'dark fantasy', 'supernatural', 'crime'].some(g =>
+        book.genre.toLowerCase().includes(g)
+    );
+
     return (
         <div className="book-card" style={{ animationDelay, opacity: isDeleting ? 0.4 : undefined }}>
             <div>
@@ -62,6 +66,9 @@ const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfil
                 <div className="book-author">by {book.author}</div>
                 <div className="book-tags">
                     <span className="tag tag-genre">{book.genre}</span>
+                    {isSpookyGenre && (
+                        <span className="tag tag-spooky">👻 Spooky Read</span>
+                    )}
                     <span className={`tag ${isLong ? 'tag-warn' : 'tag-pages'}`}>
                         {book.pages} pages
                     </span>

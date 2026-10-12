@@ -1,0 +1,259 @@
+/* ========================================================
+   🎃 HALLOWEEN "SPOOKY MODE" STYLES & ANIMATIONS
+   ======================================================== */
+
+/* Spooky Theme Palette Overrides */
+body.spooky-theme {
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --accent-glow: rgba(249, 115, 22, 0.45);
+    --border-highlight: rgba(249, 115, 22, 0.55);
+    background-image:
+        radial-gradient(circle at 15% 45%, rgba(249, 115, 22, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.12), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(34, 197, 94, 0.05), transparent 30%);
+}
+
+body.spooky-theme .book-card:hover {
+    border-color: rgba(249, 115, 22, 0.6);
+    box-shadow: 0 15px 35px -10px rgba(249, 115, 22, 0.35);
+}
+
+body.spooky-theme .poll-section {
+    border-color: rgba(249, 115, 22, 0.3);
+    box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.2);
+}
+
+body.spooky-theme .poll-option.selected {
+    border-color: #f97316;
+    background: rgba(249, 115, 22, 0.15);
+    box-shadow: 0 0 0 1px #f97316, 0 4px 20px rgba(249, 115, 22, 0.25);
+}
+
+body.spooky-theme .poll-checkbox.checked {
+    background: #f97316;
+    border-color: #f97316;
+    box-shadow: 0 0 10px #f97316;
+}
+
+body.spooky-theme .budget-slot.filled {
+    background: linear-gradient(135deg, #f97316, #c026d3);
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.6);
+}
+
+/* Header Session Banner when Spooky */
+.spooky-banner {
+    background: linear-gradient(90deg, #ea580c, #9333ea, #ea580c) !important;
+    background-size: 200% auto !important;
+    animation: spookyGlowGradient 6s ease infinite !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes spookyGlowGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Spooky Toggle Button */
+.spooky-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9999px;
+    background: rgba(249, 115, 22, 0.12);
+    border: 1px solid rgba(249, 115, 22, 0.4);
+    color: #fed7aa;
+    font-size: 0.825rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.15);
+}
+
+.spooky-toggle-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    background: rgba(249, 115, 22, 0.25);
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.4);
+}
+
+.spooky-toggle-btn.active {
+    background: linear-gradient(135deg, #ea580c, #9333ea);
+    color: #ffffff;
+    border-color: #f97316;
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.5);
+}
+
+/* Corner Cobweb Overlay */
+.cobweb-accent-left {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 140px;
+    height: 140px;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0.25;
+    transition: opacity 0.5s ease;
+}
+
+.cobweb-accent-right {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 140px;
+    height: 140px;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0.25;
+    transition: opacity 0.5s ease;
+}
+
+/* Animated Flying Bats */
+.bats-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+}
+
+.flying-bat {
+    position: absolute;
+    width: 28px;
+    height: 18px;
+    fill: rgba(255, 255, 255, 0.35);
+    opacity: 0;
+    animation: flyAcross 22s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.flying-bat.bat-1 {
+    top: 12%;
+    animation-delay: 2s;
+}
+
+.flying-bat.bat-2 {
+    top: 25%;
+    width: 22px;
+    height: 14px;
+    animation-delay: 11s;
+    animation-duration: 26s;
+}
+
+.flying-bat.bat-3 {
+    top: 8%;
+    width: 32px;
+    height: 20px;
+    animation-delay: 17s;
+    animation-duration: 19s;
+}
+
+@keyframes flyAcross {
+    0% {
+        transform: translate(-100px, 0) scale(0.8) rotate(10deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.6;
+    }
+    50% {
+        transform: translate(50vw, -40px) scale(1) rotate(-15deg);
+        opacity: 0.7;
+    }
+    90% {
+        opacity: 0.5;
+    }
+    100% {
+        transform: translate(110vw, 30px) scale(0.9) rotate(20deg);
+        opacity: 0;
+    }
+}
+
+/* Spooky Book Genre Badges */
+.tag-spooky {
+    background: rgba(249, 115, 22, 0.18) !important;
+    color: #fdba74 !important;
+    border: 1px solid rgba(249, 115, 22, 0.45) !important;
+    box-shadow: 0 0 8px rgba(249, 115, 22, 0.25);
+    animation: pulseSpookyTag 3s infinite ease-in-out;
+}
+
+@keyframes pulseSpookyTag {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+/* Trick or Treat Candy Popper Floating Button */
+.trick-or-treat-btn {
+    position: fixed;
+    bottom: 1.75rem;
+    right: 1.75rem;
+    background: linear-gradient(135deg, #ea580c, #7e22ce);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    padding: 0.65rem 1.15rem;
+    border-radius: 9999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(234, 88, 12, 0.4), 0 0 15px rgba(126, 34, 206, 0.3);
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.trick-or-treat-btn:hover {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 12px 30px rgba(234, 88, 12, 0.6), 0 0 25px rgba(126, 34, 206, 0.5);
+}
+
+.trick-or-treat-btn:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+/* Candy Pop Particles Container */
+.candy-particle {
+    position: fixed;
+    pointer-events: none;
+    user-select: none;
+    z-index: 999;
+    font-size: 1.75rem;
+    animation: candyBurst 1.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes candyBurst {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.5) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--tx, 0px), var(--ty, -150px)) scale(1.2) rotate(var(--rot, 360deg));
+    }
+}
+
+/* Spooky Toast Notification */
+.spooky-toast {
+    position: fixed;
+    bottom: 5.5rem;
+    right: 1.75rem;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(249, 115, 22, 0.5);
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    color: #fed7aa;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(249, 115, 22, 0.3);
+    z-index: 101;
+    animation: fadeInUp 0.3s ease-out;
+}

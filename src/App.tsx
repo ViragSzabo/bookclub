@@ -46,6 +46,46 @@ const App: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [fetchError, setFetchError] = useState<string | null>(null);
 
+    // Halloween "Spooky Mode" state (persisted in localStorage, defaults to ON for October)
+    const [spookyMode, setSpookyMode] = useState<boolean>(() => {
+        const saved = localStorage.getItem('spooky_mode');
+        return saved !== null ? saved === 'true' : true;
+    });
+
+    useEffect(() => {
+        document.body.classList.toggle('spooky-theme', spookyMode);
+        localStorage.setItem('spooky_mode', String(spookyMode));
+    }, [spookyMode]);
+
+    // Trick-or-Treat Candy Particles & Toast
+    const [candyParticles, setCandyParticles] = useState<{ id: number; x: number; y: number; tx: number; ty: number; rot: number; emoji: string }[]>([]);
+    const [candyToast, setCandyToast] = useState<string | null>(null);
+
+    const triggerTrickOrTreat = (e: React.MouseEvent) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const startX = rect.left + rect.width / 2;
+        const startY = rect.top;
+        const emojis = ['🍬', '🍭', '🍫', '🎃', '👻', '🦇', '🕸️', '✨'];
+        const newParticles = Array.from({ length: 18 }).map((_, i) => {
+            const dist = 90 + Math.random() * 140;
+            return {
+                id: Date.now() + i + Math.random(),
+                x: startX,
+                y: startY,
+                tx: (Math.random() - 0.5) * 260,
+                ty: -dist,
+                rot: (Math.random() - 0.5) * 720,
+                emoji: emojis[Math.floor(Math.random() * emojis.length)]
+            };
+        });
+        setCandyParticles(prev => [...prev, ...newParticles]);
+        setCandyToast("🎃 Trick or treat! Happy spooky reading season! 🍬");
+        setTimeout(() => {
+            setCandyParticles(prev => prev.filter(p => !newParticles.some(np => np.id === p.id)));
+        }, 1700);
+        setTimeout(() => setCandyToast(null), 3500);
+    };
+
     useEffect(() => {
         if (!supabase) return;
 
@@ -196,55 +236,74 @@ const App: React.FC = () => {
 
     return (
         <>
-            <div style={{
-                background: 'linear-gradient(90deg, var(--accent), var(--success))',
-                padding: '0.75rem',
-                textAlign: 'center',
-                fontWeight: 600,
-                color: 'white',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
-            }}>
-                <span style={{ fontSize: '1.25rem' }}>📍</span>
-                Next Session: Oct. 13 at 18:30 — Stadkamer Centrum, Zwolle
+            <div
+                className={spookyMode ? 'spooky-banner' : undefined}
+                style={{
+                    background: spookyMode ? undefined : 'linear-gradient(90deg, var(--accent), var(--success))',
+                    padding: '0.75rem',
+                    textAlign: 'center',
+                    fontWeight: 600,
+                    color: 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+                }}
+            >
+                <span style={{ fontSize: '1.25rem' }}>{spookyMode ? '🎃' : '📍'}</span>
+                {spookyMode
+                    ? 'Spooky October Session: Oct. 13 at 18:30 — Stadkamer Centrum, Zwolle 👻'
+                    : 'Next Session: Oct. 13 at 18:30 — Stadkamer Centrum, Zwolle'}
             </div>
 
             <div className="container">
                 <header>
                     <div className="brand-row" style={{ alignItems: 'flex-start' }}>
                         <div className="title-group">
-                            <h1>Book Club Hub 📖</h1>
-                            <p>Already read collection, voting wishlist, and monthly voting dashboard</p>
+                            <h1>{spookyMode ? 'Spooky Book Club 🎃' : 'Book Club Hub 📖'}</h1>
+                            <p>
+                                {spookyMode
+                                    ? 'Haunted read collection, autumn wishlist, and monthly multiplayer voting'
+                                    : 'Already read collection, voting wishlist, and monthly voting dashboard'}
+                            </p>
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
-                            <button
-                                onClick={() => setIsProfileModalOpen(true)}
-                                style={{
-                                    display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--card-bg)',
-                                    padding: '0.5rem 1rem', borderRadius: '20px', border: '1px solid var(--border-color)',
-                                    cursor: 'pointer', transition: 'border-color 0.2s'
-                                }}
-                                onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--accent-color)'}
-                                onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--border-color)'}
-                            >
-                                {userProfile?.avatar_url ? (
-                                    <img src={userProfile.avatar_url} alt="Avatar" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover' }} />
-                                ) : (
-                                    <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--accent-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>
-                                        {userProfile?.display_name?.charAt(0).toUpperCase() || '?'}
-                                    </div>
-                                )}
-                                <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
-                                    {userProfile?.display_name || session.user.email}
-                                </span>
-                                {userProfile?.role === 'ADMIN' && (
-                                    <span style={{ background: '#fef08a', color: '#854d0e', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold' }}>ADMIN</span>
-                                )}
-                            </button>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                                <button
+                                    type="button"
+                                    className={`spooky-toggle-btn ${spookyMode ? 'active' : ''}`}
+                                    onClick={() => setSpookyMode(prev => !prev)}
+                                    title="Toggle Halloween Spooky Theme"
+                                >
+                                    <span>{spookyMode ? '🎃 Spooky: ON' : '👻 Spooky: OFF'}</span>
+                                </button>
+                                <button
+                                    onClick={() => setIsProfileModalOpen(true)}
+                                    style={{
+                                        display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--card-bg)',
+                                        padding: '0.5rem 1rem', borderRadius: '20px', border: '1px solid var(--border-color)',
+                                        cursor: 'pointer', transition: 'border-color 0.2s'
+                                    }}
+                                    onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--accent-color)'}
+                                    onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--border-color)'}
+                                >
+                                    {userProfile?.avatar_url ? (
+                                        <img src={userProfile.avatar_url} alt="Avatar" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover' }} />
+                                    ) : (
+                                        <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--accent-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>
+                                            {userProfile?.display_name?.charAt(0).toUpperCase() || '?'}
+                                        </div>
+                                    )}
+                                    <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+                                        {userProfile?.display_name || session.user.email}
+                                    </span>
+                                    {userProfile?.role === 'ADMIN' && (
+                                        <span style={{ background: '#fef08a', color: '#854d0e', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold' }}>ADMIN</span>
+                                    )}
+                                </button>
+                            </div>
                             <button
                                 onClick={() => supabase.auth.signOut()}
                                 style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '0.875rem' }}
@@ -282,27 +341,27 @@ const App: React.FC = () => {
                             className={`tab-btn ${currentTab === 'read' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('read')}
                         >
-                            <span>📚 Already Read</span>
+                            <span>{spookyMode ? '🕸️ Already Read' : '📚 Already Read'}</span>
                             <span className="tab-count">{readBooks.length}</span>
                         </button>
                         <button
                             className={`tab-btn ${currentTab === 'backlog' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('backlog')}
                         >
-                            <span>💡 Book Wishlist</span>
+                            <span>{spookyMode ? '🔮 Book Wishlist' : '💡 Book Wishlist'}</span>
                             <span className="tab-count">{backlogBooks.length}</span>
                         </button>
                         <button
                             className={`tab-btn ${currentTab === 'polls' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('polls')}
                         >
-                            <span>🗳️ Interactive Polls</span>
+                            <span>{spookyMode ? '🎃 Interactive Polls' : '🗳️ Interactive Polls'}</span>
                         </button>
                         <button
                             className={`tab-btn ${currentTab === 'traveling' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('traveling')}
                         >
-                            <span>🎒 Traveling Book</span>
+                            <span>{spookyMode ? '🦇 Traveling Book' : '🎒 Traveling Book'}</span>
                         </button>
                     </nav>
                 </header>
@@ -430,6 +489,61 @@ const App: React.FC = () => {
                         }}
                     />
                 )}
+
+                {/* Spooky Cobwebs, Bats & Trick-or-Treat Easter Egg */}
+                {spookyMode && (
+                    <>
+                        <svg className="cobweb-accent-left" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                            <path d="M0,0 L100,0 M0,0 L85,45 M0,0 L60,80 M0,0 L0,100" strokeWidth="0.8" />
+                            <path d="M25,0 Q20,15 0,25" strokeWidth="0.5" />
+                            <path d="M50,0 Q40,30 0,50" strokeWidth="0.5" />
+                            <path d="M75,0 Q60,50 0,75" strokeWidth="0.5" />
+                            <path d="M100,0 Q75,70 0,100" strokeWidth="0.5" />
+                        </svg>
+                        <svg className="cobweb-accent-right" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                            <path d="M100,0 L0,0 M100,0 L15,45 M100,0 L40,80 M100,0 L100,100" strokeWidth="0.8" />
+                            <path d="M75,0 Q80,15 100,25" strokeWidth="0.5" />
+                            <path d="M50,0 Q60,30 100,50" strokeWidth="0.5" />
+                            <path d="M25,0 Q40,50 100,75" strokeWidth="0.5" />
+                            <path d="M0,0 Q25,70 100,100" strokeWidth="0.5" />
+                        </svg>
+                        <div className="bats-container" aria-hidden="true">
+                            <svg className="flying-bat bat-1" viewBox="0 0 24 16">
+                                <path d="M12,5 C10,1 6,0 2,2 C4,6 4,10 7,12 C9,10 11,8 12,8 C13,8 15,10 17,12 C20,10 20,6 22,2 C18,0 14,1 12,5 Z" />
+                            </svg>
+                            <svg className="flying-bat bat-2" viewBox="0 0 24 16">
+                                <path d="M12,5 C10,1 6,0 2,2 C4,6 4,10 7,12 C9,10 11,8 12,8 C13,8 15,10 17,12 C20,10 20,6 22,2 C18,0 14,1 12,5 Z" />
+                            </svg>
+                            <svg className="flying-bat bat-3" viewBox="0 0 24 16">
+                                <path d="M12,5 C10,1 6,0 2,2 C4,6 4,10 7,12 C9,10 11,8 12,8 C13,8 15,10 17,12 C20,10 20,6 22,2 C18,0 14,1 12,5 Z" />
+                            </svg>
+                        </div>
+                        <button
+                            className="trick-or-treat-btn"
+                            onClick={triggerTrickOrTreat}
+                            title="Click for Halloween candy!"
+                            type="button"
+                        >
+                            <span>🎃 Trick or Treat!</span>
+                        </button>
+                    </>
+                )}
+                {candyToast && <div className="spooky-toast">{candyToast}</div>}
+                {candyParticles.map(p => (
+                    <span
+                        key={p.id}
+                        className="candy-particle"
+                        style={{
+                            left: p.x,
+                            top: p.y,
+                            '--tx': `${p.tx}px`,
+                            '--ty': `${p.ty}px`,
+                            '--rot': `${p.rot}deg`
+                        } as React.CSSProperties}
+                    >
+                        {p.emoji}
+                    </span>
+                ))}
             </div>
         </>
     );

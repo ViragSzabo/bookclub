@@ -49,7 +49,7 @@ export function useFavourites(userId: string | undefined) {
                     .select('id, user_id, book_id, profiles(id, display_name, avatar_url, role)')
                     .single();
                 if (error) return error.message;
-                if (data) setFavourites(prev => [...prev, data as unknown as Favourite]);
+                if (data) setFavourites(prev => prev.some(f => f.id === data.id) ? prev : [...prev, data as unknown as Favourite]);
             }
             return null;
         } finally {

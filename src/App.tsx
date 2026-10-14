@@ -417,8 +417,8 @@ const App: React.FC = () => {
                             {(currentTab === 'read' || currentTab === 'backlog') && (
                                 <>
                                     <div className="toolbar" id="toolbar" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                                        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                                            <div className="search-input-wrap" style={{ flex: 1, margin: 0 }}>
+                                        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                                            <div className="search-input-wrap" style={{ flex: '1 1 250px', margin: 0 }}>
                                                 <span className="search-icon">🔍</span>
                                                 <input
                                                     type="text"
@@ -428,22 +428,20 @@ const App: React.FC = () => {
                                                     onChange={(e) => setActiveFilter('searchQuery', e.target.value)}
                                                 />
                                             </div>
-                                            {currentTab === 'backlog' && (
-                                                <button
-                                                    onClick={() => setIsSubmitModalOpen(true)}
-                                                    style={{
-                                                        background: 'var(--accent)', color: 'white', border: 'none',
-                                                        padding: '0.875rem 1.5rem', borderRadius: '8px', fontWeight: 600,
-                                                        cursor: 'pointer', fontSize: '0.9rem', whiteSpace: 'nowrap',
-                                                        boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
-                                                        transition: 'transform 0.2s'
-                                                    }}
-                                                    onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-1px)'}
-                                                    onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-                                                >
-                                                    + Add Book
-                                                </button>
-                                            )}
+
+                                            <button
+                                                onClick={() => setIsSubmitModalOpen(true)}
+                                                style={{
+                                                    background: 'var(--accent)', color: 'white', border: 'none',
+                                                    padding: '0.875rem 1.5rem', borderRadius: '8px', fontWeight: 600,
+                                                    cursor: 'pointer', fontSize: '0.9rem', textAlign: 'center',
+                                                    boxShadow: '0 4px 12px rgba(170, 59, 255, 0.2)',
+                                                    transition: 'transform 0.2s',
+                                                    whiteSpace: 'nowrap'
+                                                }}
+                                            >
+                                                + Add Book
+                                            </button>
                                         </div>
 
                                         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -506,16 +504,6 @@ const App: React.FC = () => {
 
                             {currentTab === 'traveling' && (
                                 <TravelingBookTracker />
-                            )}
-
-                            {currentTab === 'favourites' && (
-                                <FavouritesTab
-                                    readBooks={readBooks}
-                                    favourites={favourites}
-                                    myFavouriteIds={myFavouriteIds}
-                                    busyBookId={busyBookId}
-                                    onToggle={handleToggleFavourite}
-                                />
                             )}
 
                             {currentTab === 'favourites' && (

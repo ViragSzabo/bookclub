@@ -11,6 +11,9 @@ interface BookListProps {
     currentTab: string;
     userProfile?: UserProfile | null;
     onDeleteBook?: (bookId: number) => void;
+    favouriteIds?: number[];
+    favouriteCounts?: Map<number, number>;
+    onToggleFavourite?: (bookId: number) => void;
 }
 
 const BookList: React.FC<BookListProps> = ({
@@ -22,6 +25,9 @@ const BookList: React.FC<BookListProps> = ({
     currentTab,
     userProfile,
     onDeleteBook,
+    favouriteIds,
+    favouriteCounts,
+    onToggleFavourite,
 }) => {
     // 1. Filter the books
     const filtered = books.filter((book) => {
@@ -82,6 +88,9 @@ const BookList: React.FC<BookListProps> = ({
                     currentTab={currentTab}
                     userProfile={userProfile}
                     onDeleteBook={onDeleteBook}
+                    isFavourite={favouriteIds?.includes(book.id)}
+                    favouriteCount={favouriteCounts?.get(book.id) ?? 0}
+                    onToggleFavourite={onToggleFavourite}
                 />
             ))}
         </div>

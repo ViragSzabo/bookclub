@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 *env.local
+scripts/reset-password.ts
+scripts/finish-hunchback.ts
+scripts/setup-favourites.ts

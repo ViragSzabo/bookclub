@@ -7,9 +7,12 @@ interface BookCardProps {
     currentTab: string;
     userProfile?: UserProfile | null;
     onDeleteBook?: (bookId: number) => void;
+    isFavourite?: boolean;
+    favouriteCount?: number;
+    onToggleFavourite?: (bookId: number) => void;
 }
 
-const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfile, onDeleteBook }) => {
+const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfile, onDeleteBook, isFavourite, favouriteCount = 0, onToggleFavourite }) => {
     const [isDeleting, setIsDeleting] = useState(false);
     const isLong = book.pages > 400;
     const animationDelay = `${(index * 0.05).toFixed(2)}s`;
@@ -58,9 +61,22 @@ const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfil
                             </button>
                         )}
                     </div>
-                    {book.rating && (
-                        <span className="rating-badge">★ {book.rating.toFixed(2)}</span>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        {currentTab === 'read' && onToggleFavourite && (
+                            <button
+                                type="button"
+                                className={`heart-btn small ${isFavourite ? 'active' : ''}`}
+                                onClick={() => onToggleFavourite(book.id)}
+                                title={isFavourite ? 'Remove from your favourites' : 'Add to your Top 3 favourites'}
+                                aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+                            >
+                                {isFavourite ? '♥' : '♡'}{favouriteCount > 0 && <span className="heart-count">{favouriteCount}</span>}
+                            </button>
+                        )}
+                        {book.rating && (
+                            <span className="rating-badge">★ {book.rating.toFixed(2)}</span>
+                        )}
+                    </div>
                 </div>
                 <h4 className="book-title">{book.title}</h4>
                 <div className="book-author">by {book.author}</div>

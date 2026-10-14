@@ -84,7 +84,12 @@ const InteractivePoll: React.FC<InteractivePollProps> = ({ backlogBooks, userPro
             })
             .subscribe();
 
+        // Re-sync when the user comes back to the tab (mobile sockets often drop in background)
+        const onVisible = () => { if (document.visibilityState === 'visible') fetchPollData(); };
+        document.addEventListener('visibilitychange', onVisible);
+
         return () => {
+            document.removeEventListener('visibilitychange', onVisible);
             supabase.removeChannel(channel);
         };
     }, []);

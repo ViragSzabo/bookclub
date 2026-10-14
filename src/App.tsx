@@ -6,6 +6,12 @@ import Auth from './components/Auth';
 import ProfileSettings from './components/ProfileSettings';
 import SubmitBookModal from './components/SubmitBookModal';
 import ResetPasswordModal from './components/ResetPasswordModal';
+import BookOfTheMonth from './components/BookOfTheMonth';
+import LastBookRecap from './components/LastBookRecap';
+import './styles/highlights.css';
+import FavouritesTab from './components/FavouritesTab';
+import { useFavourites } from './lib/useFavourites';
+import './styles/favourites.css';
 import { supabase } from './lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 import type { Book, UserProfile } from './types';
@@ -24,8 +30,10 @@ const initialFilters: FilterState = {
     sortBy: 'DEFAULT'
 };
 
+type Tab = 'read' | 'backlog' | 'polls' | 'traveling' | 'favourites';
+
 const App: React.FC = () => {
-    const [currentTab, setCurrentTab] = useState<'read' | 'backlog' | 'polls' | 'traveling'>('read');
+    const [currentTab, setCurrentTab] = useState<Tab>('read');
 
     // Separate filter states
     const [readFilters, setReadFilters] = useState<FilterState>(initialFilters);
@@ -45,6 +53,22 @@ const App: React.FC = () => {
     const [backlogBooks, setBacklogBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(true);
     const [fetchError, setFetchError] = useState<string | null>(null);
+
+    // Favourites (Top 3 per member, live)
+    const { favourites, myFavouriteIds, toggleFavourite, busyBookId } = useFavourites(session?.user.id);
+    const [favToast, setFavToast] = useState<string | null>(null);
+    const favouriteCounts = useMemo(() => {
+        const m = new Map<number, number>();
+        favourites.forEach(f => m.set(f.book_id, (m.get(f.book_id) ?? 0) + 1));
+        return m;
+    }, [favourites]);
+    const handleToggleFavourite = async (bookId: number) => {
+        const err = await toggleFavourite(bookId);
+        if (err) {
+            setFavToast(err);
+            setTimeout(() => setFavToast(null), 3500);
+        }
+    };
 
     // Halloween "Spooky Mode" state (persisted in localStorage, defaults to ON for October)
     const [spookyMode, setSpookyMode] = useState<boolean>(() => {
@@ -136,7 +160,10 @@ const App: React.FC = () => {
                     console.error("Error fetching books:", error);
                     setFetchError(`Supabase Error: ${error.message} (Hint: ${error.hint || 'None'}, Code: ${error.code})`);
                 } else if (data) {
-                    setReadBooks(data.filter(b => b.status === 'READ').sort((a, b) => a.id - b.id));
+                    // Books with a read date go last (chronologically), older entries keep id order
+                    const byReadOrder = (a: Book, b: Book) =>
+                        (a.read_at ?? '').localeCompare(b.read_at ?? '') || a.id - b.id;
+                    setReadBooks(data.filter(b => b.status === 'READ').sort(byReadOrder));
                     setBacklogBooks(data.filter(b => b.status === 'BACKLOG').sort((a, b) => a.id - b.id));
                 }
             } catch (error: any) {
@@ -189,7 +216,7 @@ const App: React.FC = () => {
         return Array.from(new Set(activeList.map(b => b.genre))).sort();
     }, [activeList]);
 
-    const handleTabSwitch = (tab: 'read' | 'backlog' | 'polls' | 'traveling') => {
+    const handleTabSwitch = (tab: Tab) => {
         setCurrentTab(tab);
     };
 
@@ -253,8 +280,8 @@ const App: React.FC = () => {
             >
                 <span style={{ fontSize: '1.25rem' }}>{spookyMode ? '🎃' : '📍'}</span>
                 {spookyMode
-                    ? 'Spooky October Session: Oct. 13 at 18:30 — Stadkamer Centrum, Zwolle 👻'
-                    : 'Next Session: Oct. 13 at 18:30 — Stadkamer Centrum, Zwolle'}
+                    ? 'Thankful November Session: 17 November at 18:30 - Douwe Egberts, Zwolle Centrum 🍂'
+                    : 'Next Session: 17 November at 18:30 - Douwe Egberts, Zwolle Centrum'}
             </div>
 
             <div className="container">
@@ -313,6 +340,8 @@ const App: React.FC = () => {
                         </div>
                     </div>
 
+                    <BookOfTheMonth backlogBooks={backlogBooks} />
+
                     <div className="stats-grid">
                         <div className="stat-card" style={{ '--stat-color': '#6366f1' } as React.CSSProperties}>
                             <div className="stat-label">Total Books Read</div>
@@ -362,6 +391,13 @@ const App: React.FC = () => {
                             onClick={() => handleTabSwitch('traveling')}
                         >
                             <span>{spookyMode ? '🦇 Traveling Book' : '🎒 Traveling Book'}</span>
+                        </button>
+                        <button
+                            className={`tab-btn ${currentTab === 'favourites' ? 'active' : ''}`}
+                            onClick={() => handleTabSwitch('favourites')}
+                        >
+                            <span>{spookyMode ? '🖤 Favourites' : '💖 Favourites'}</span>
+                            <span className="tab-count">{myFavouriteIds.length}/3</span>
                         </button>
                     </nav>
                 </header>
@@ -456,6 +492,9 @@ const App: React.FC = () => {
                                         currentTab={currentTab}
                                         userProfile={userProfile}
                                         onDeleteBook={handleDeleteBook}
+                                        favouriteIds={myFavouriteIds}
+                                        favouriteCounts={favouriteCounts}
+                                        onToggleFavourite={handleToggleFavourite}
                                     />
                                 </>
                             )}
@@ -468,9 +507,31 @@ const App: React.FC = () => {
                             {currentTab === 'traveling' && (
                                 <TravelingBookTracker />
                             )}
+
+                            {currentTab === 'favourites' && (
+                                <FavouritesTab
+                                    readBooks={readBooks}
+                                    favourites={favourites}
+                                    myFavouriteIds={myFavouriteIds}
+                                    busyBookId={busyBookId}
+                                    onToggle={handleToggleFavourite}
+                                />
+                            )}
+
+                            {currentTab === 'favourites' && (
+                                <FavouritesTab
+                                    readBooks={readBooks}
+                                    favourites={favourites}
+                                    myFavouriteIds={myFavouriteIds}
+                                    busyBookId={busyBookId}
+                                    onToggle={handleToggleFavourite}
+                                />
+                            )}
                         </>
                     )}
                 </main>
+
+                <LastBookRecap book={[...readBooks].reverse().find(b => b.discussion_notes)} />
 
                 {isProfileModalOpen && userProfile && (
                     <ProfileSettings
@@ -529,6 +590,7 @@ const App: React.FC = () => {
                     </>
                 )}
                 {candyToast && <div className="spooky-toast">{candyToast}</div>}
+                {favToast && <div className="fav-toast" role="status">{favToast}</div>}
                 {candyParticles.map(p => (
                     <span
                         key={p.id}

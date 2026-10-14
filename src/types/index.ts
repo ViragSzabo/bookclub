@@ -7,6 +7,8 @@ export interface Book {
     suggester?: string;
     rating?: number | null;
     status: 'READ' | 'BACKLOG';
+    discussion_notes?: string | null;
+    read_at?: string | null;
 }
 
 export interface TravelingEntry {
@@ -20,6 +22,13 @@ export interface UserProfile {
     role: 'ADMIN' | 'USER';
     display_name: string | null;
     avatar_url: string | null;
+}
+
+export interface Favourite {
+    id: number;
+    user_id: string;
+    book_id: number;
+    profiles: UserProfile | null;
 }
 
 export interface Poll {

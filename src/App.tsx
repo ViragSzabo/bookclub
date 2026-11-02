@@ -24,6 +24,7 @@ import './styles/favourites.css';
 import './styles/thankful.css';
 import MembersStrip from './components/dashboard/MembersStrip';
 import { supabase } from './lib/supabase';
+import type { UserProfile } from './types';
 
 const initialFilters: FilterState = { searchQuery: '', genreFilter: 'ALL', pageFilter: 'ALL', sortBy: 'DEFAULT' };
 type Tab = 'read' | 'backlog' | 'polls' | 'traveling' | 'favourites';
@@ -45,8 +46,7 @@ const App: React.FC = () => {
     // Favourites
     const { favourites, myFavouriteIds, toggleFavourite, busyBookId } = useFavourites(session?.user?.id);
     const [favToast, setFavToast] = useState<string | null>(null);
-    const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
-
+    const [allProfiles, setAllProfiles] = useState<UserProfile[]>([]);
 
     useEffect(() => {
         // If userProfile is available, fetch all profiles
@@ -54,7 +54,7 @@ const App: React.FC = () => {
             const fetchProfiles = async () => {
                 const { data, error } = await supabase
                     .from('profiles')
-                    .select('*')
+                    .select('username,avatar_url')
                     .neq('id', userProfile.id); // Exclude current user
 
                 if (data) {

@@ -2,6 +2,7 @@ import React from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 import type { UserProfile } from '../../types';
+import { CozyPlaylist } from '../music/CozyPlaylist';
 
 interface HeaderBarProps {
     session: Session;
@@ -33,6 +34,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    <CozyPlaylist />
+
                     <button
                         type="button"
                         className="thankful-toggle-btn"

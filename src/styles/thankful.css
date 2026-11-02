@@ -1,0 +1,284 @@
+/* Warm Harvest Palette Overrides */
+body.thankful-theme {
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --accent-glow: rgba(217, 119, 6, 0.45);
+    --border-highlight: rgba(217, 119, 6, 0.55);
+    background-image:
+        radial-gradient(circle at 15% 40%, rgba(217, 119, 6, 0.13), transparent 38%),
+        radial-gradient(circle at 85% 25%, rgba(190, 18, 60, 0.10), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(234, 179, 8, 0.07), transparent 32%);
+}
+
+body.thankful-theme .book-card:hover {
+    border-color: rgba(217, 119, 6, 0.6);
+    box-shadow: 0 15px 35px -10px rgba(217, 119, 6, 0.35);
+}
+
+body.thankful-theme .poll-section {
+    border-color: rgba(217, 119, 6, 0.3);
+    box-shadow: 0 10px 30px -10px rgba(217, 119, 6, 0.2);
+}
+
+body.thankful-theme .poll-option.selected {
+    border-color: #d97706;
+    background: rgba(217, 119, 6, 0.15);
+    box-shadow: 0 0 0 1px #d97706, 0 4px 20px rgba(217, 119, 6, 0.25);
+}
+
+body.thankful-theme .poll-checkbox.checked {
+    background: #d97706;
+    border-color: #d97706;
+    box-shadow: 0 0 10px #d97706;
+}
+
+body.thankful-theme .budget-slot.filled {
+    background: linear-gradient(135deg, #f59e0b, #be123c);
+    box-shadow: 0 0 10px rgba(217, 119, 6, 0.6);
+}
+
+/* Header Session Banner */
+.thankful-banner {
+    background: linear-gradient(90deg, #b45309, #9f1239, #ca8a04, #b45309) !important;
+    background-size: 300% auto !important;
+    animation: harvestGlowGradient 10s ease infinite !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes harvestGlowGradient {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* Theme Toggle Button */
+.thankful-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9999px;
+    background: rgba(217, 119, 6, 0.12);
+    border: 1px solid rgba(217, 119, 6, 0.4);
+    color: #fde68a;
+    font-size: 0.825rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(217, 119, 6, 0.15);
+}
+
+.thankful-toggle-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    background: rgba(217, 119, 6, 0.25);
+    box-shadow: 0 0 18px rgba(217, 119, 6, 0.4);
+}
+
+.thankful-toggle-btn.active {
+    background: linear-gradient(135deg, #d97706, #9f1239);
+    color: #ffffff;
+    border-color: #f59e0b;
+    box-shadow: 0 0 16px rgba(217, 119, 6, 0.5);
+}
+
+/* Gently Falling Leaves */
+.leaves-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+}
+
+.falling-leaf {
+    position: absolute;
+    top: -40px;
+    font-size: 1.4rem;
+    opacity: 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    animation: leafFall 18s linear infinite;
+}
+
+.falling-leaf:nth-child(1) {
+    left: 6%;
+    animation-delay: 0s;
+    animation-duration: 17s;
+}
+
+.falling-leaf:nth-child(2) {
+    left: 22%;
+    animation-delay: 6s;
+    animation-duration: 21s;
+    font-size: 1.1rem;
+}
+
+.falling-leaf:nth-child(3) {
+    left: 41%;
+    animation-delay: 11s;
+    animation-duration: 19s;
+}
+
+.falling-leaf:nth-child(4) {
+    left: 63%;
+    animation-delay: 3s;
+    animation-duration: 23s;
+    font-size: 1.2rem;
+}
+
+.falling-leaf:nth-child(5) {
+    left: 79%;
+    animation-delay: 14s;
+    animation-duration: 18s;
+}
+
+.falling-leaf:nth-child(6) {
+    left: 92%;
+    animation-delay: 8s;
+    animation-duration: 22s;
+    font-size: 1rem;
+}
+
+@keyframes leafFall {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 0;
+    }
+
+    8% {
+        opacity: 0.55;
+    }
+
+    25% {
+        transform: translate(40px, 25vh) rotate(90deg);
+    }
+
+    50% {
+        transform: translate(-30px, 50vh) rotate(200deg);
+    }
+
+    75% {
+        transform: translate(35px, 75vh) rotate(290deg);
+    }
+
+    92% {
+        opacity: 0.4;
+    }
+
+    100% {
+        transform: translate(-10px, 105vh) rotate(380deg);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .falling-leaf {
+        display: none;
+    }
+
+    .thankful-banner {
+        animation: none !important;
+    }
+}
+
+/* Cozy Read Genre Badge */
+.tag-cozy {
+    background: rgba(217, 119, 6, 0.18) !important;
+    color: #fcd34d !important;
+    border: 1px solid rgba(217, 119, 6, 0.45) !important;
+    box-shadow: 0 0 8px rgba(217, 119, 6, 0.25);
+    animation: pulseCozyTag 3.5s infinite ease-in-out;
+}
+
+@keyframes pulseCozyTag {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.04);
+    }
+}
+
+/* Gratitude Floating Button */
+.gratitude-btn {
+    position: fixed;
+    bottom: 1.75rem;
+    right: 1.75rem;
+    background: linear-gradient(135deg, #d97706, #9f1239);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    padding: 0.65rem 1.15rem;
+    border-radius: 9999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(217, 119, 6, 0.4), 0 0 15px rgba(159, 18, 57, 0.3);
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.gratitude-btn:hover {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 12px 30px rgba(217, 119, 6, 0.6), 0 0 25px rgba(159, 18, 57, 0.5);
+}
+
+.gratitude-btn:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+/* Burst Particles */
+.gratitude-particle {
+    position: fixed;
+    pointer-events: none;
+    user-select: none;
+    z-index: 999;
+    font-size: 1.75rem;
+    animation: gratitudeBurst 1.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes gratitudeBurst {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.5) rotate(0deg);
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--tx, 0px), var(--ty, -150px)) scale(1.2) rotate(var(--rot, 360deg));
+    }
+}
+
+/* Gratitude Toast */
+.thankful-toast {
+    position: fixed;
+    bottom: 5.5rem;
+    right: 1.75rem;
+    max-width: 320px;
+    background: rgba(28, 25, 23, 0.95);
+    border: 1px solid rgba(217, 119, 6, 0.5);
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    color: #fde68a;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(217, 119, 6, 0.3);
+    z-index: 101;
+    animation: fadeInUp 0.3s ease-out;
+}

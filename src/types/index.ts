@@ -22,6 +22,7 @@ export interface UserProfile {
     role: 'ADMIN' | 'USER';
     display_name: string | null;
     avatar_url: string | null;
+    favourite_genres?: string[] | null;
 }
 
 export interface Favourite {

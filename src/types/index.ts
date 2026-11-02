@@ -9,6 +9,7 @@ export interface Book {
     status: 'READ' | 'BACKLOG';
     discussion_notes?: string | null;
     read_at?: string | null;
+    description?: string | null;
 }
 
 export interface TravelingEntry {

@@ -67,7 +67,16 @@ export const SessionBanner: React.FC<SessionBannerProps> = ({ thankfulMode }) =>
             <span style={{ fontSize: '1.25rem' }}>{thankfulMode ? '🍁' : '📍'}</span>
             <span>
                 {thankfulMode ? 'Thankful November Session: ' : 'Next Session: '}
-                17 November at 18:30 - Douwe Egberts, Zwolle Centrum
+                17 November at 18:30 -
+                <a
+                    href="https://maps.google.com/?q=Douwe+Egberts+Zwolle"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ textDecoration: 'underline', color: 'inherit' }}
+                    title="Plan your way to the venue"
+                >
+                    Douwe Egberts, Zwolle Centrum
+                </a>
             </span>
 
             <span style={{

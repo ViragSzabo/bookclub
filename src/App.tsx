@@ -22,6 +22,8 @@ import { useFavourites } from './lib/useFavourites';
 import './styles/highlights.css';
 import './styles/favourites.css';
 import './styles/thankful.css';
+import MembersStrip from './components/dashboard/MembersStrip';
+import { supabase } from './lib/supabase';
 
 const initialFilters: FilterState = { searchQuery: '', genreFilter: 'ALL', pageFilter: 'ALL', sortBy: 'DEFAULT' };
 type Tab = 'read' | 'backlog' | 'polls' | 'traveling' | 'favourites';
@@ -43,6 +45,27 @@ const App: React.FC = () => {
     // Favourites
     const { favourites, myFavouriteIds, toggleFavourite, busyBookId } = useFavourites(session?.user?.id);
     const [favToast, setFavToast] = useState<string | null>(null);
+    const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
+
+
+    useEffect(() => {
+        // If userProfile is available, fetch all profiles
+        if (userProfile) {
+            const fetchProfiles = async () => {
+                const { data, error } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .neq('id', userProfile.id); // Exclude current user
+
+                if (data) {
+                    setAllProfiles(data);
+                } else {
+                    console.error('Error fetching profiles:', error);
+                }
+            };
+            fetchProfiles();
+        }
+    }, [userProfile]);
 
     const favouriteCounts = useMemo(() => {
         const m = new Map<number, number>();
@@ -108,6 +131,7 @@ const App: React.FC = () => {
 
                     <BookOfTheMonth backlogBooks={backlogBooks} />
                     <StatsOverview readBooks={readBooks} backlogBooks={backlogBooks} />
+                    <MembersStrip profiles={allProfiles} />
 
                     <nav className="tab-nav">
                         {(['read', 'backlog', 'polls', 'traveling', 'favourites'] as Tab[]).map((tab) => (

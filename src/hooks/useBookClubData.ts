@@ -15,6 +15,30 @@ export function useBookClubData() {
         window.location.hash.includes('type=recovery')
     );
 
+    const [allProfiles, setAllProfiles] = useState<UserProfile[]>([]);
+
+    useEffect(() => {
+        if (!userProfile?.id) return;
+
+        const fetchProfiles = async () => {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .neq('id', userProfile.id);
+
+            if (error) {
+                console.error('Error fetching profiles:', error);
+                return;
+            }
+
+            if (data) {
+                setAllProfiles(data as UserProfile[]);
+            }
+        };
+
+        fetchProfiles();
+    }, [userProfile?.id]);
+
     // Auth state listener
     useEffect(() => {
         if (!supabase) return;
@@ -102,6 +126,7 @@ export function useBookClubData() {
         setBacklogBooks,
         loading,
         fetchError,
-        deleteBook
+        deleteBook,
+        allProfiles
     };
 }

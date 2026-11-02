@@ -3,18 +3,18 @@ import BookList from './components/BookList';
 import InteractivePoll from './components/InteractivePoll';
 import TravelingBookTracker from './components/TravelingBookTracker';
 import Auth from './components/Auth';
-import ProfileSettings from './components/ProfileSettings';
-import SubmitBookModal from './components/SubmitBookModal';
 import ResetPasswordModal from './components/ResetPasswordModal';
 import BookOfTheMonth from './components/BookOfTheMonth';
 import LastBookRecap from './components/LastBookRecap';
 import FavouritesTab from './components/FavouritesTab';
-import GenreCloudModal from './components/GenreCloudModal';
+
 import SessionBanner from './components/dashboard/SessionBanner';
 import HeaderBar from './components/dashboard/HeaderBar';
 import StatsOverview from './components/dashboard/StatsOverview';
-import ThankfulEffects from './components/dashboard/ThankfulEffects';
+import MembersStrip from './components/dashboard/MembersStrip';
 import BooksToolbar, { type FilterState } from './components/dashboard/BooksToolbar';
+import ThankfulEffects from './components/dashboard/ThankfulEffects';
+import AppModals from './components/dashboard/AppModals';
 
 import { useBookClubData } from './hooks/useBookClubData';
 import { useFavourites } from './lib/useFavourites';
@@ -22,12 +22,9 @@ import { useFavourites } from './lib/useFavourites';
 import './styles/highlights.css';
 import './styles/favourites.css';
 import './styles/thankful.css';
-import MembersStrip from './components/dashboard/MembersStrip';
-import { supabase } from './lib/supabase';
-import type { UserProfile } from './types';
+import NavigationTabs, { type Tab } from './components/dashboard/NavigationTabs';
 
 const initialFilters: FilterState = { searchQuery: '', genreFilter: 'ALL', pageFilter: 'ALL', sortBy: 'DEFAULT' };
-type Tab = 'read' | 'backlog' | 'polls' | 'traveling' | 'favourites';
 
 const App: React.FC = () => {
     const [currentTab, setCurrentTab] = useState<Tab>('read');
@@ -35,9 +32,9 @@ const App: React.FC = () => {
     const [readFilters, setReadFilters] = useState<FilterState>(initialFilters);
     const [backlogFilters, setBacklogFilters] = useState<FilterState>(initialFilters);
 
-    // Custom Data & Auth Hook
+    // Custom Data, Auth, and Profiles Hook
     const {
-        session, userProfile, setUserProfile, authLoading,
+        session, userProfile, setUserProfile, allProfiles, authLoading,
         isResettingPassword, setIsResettingPassword,
         readBooks, backlogBooks, setBacklogBooks,
         loading, fetchError, deleteBook
@@ -46,26 +43,6 @@ const App: React.FC = () => {
     // Favourites
     const { favourites, myFavouriteIds, toggleFavourite, busyBookId } = useFavourites(session?.user?.id);
     const [favToast, setFavToast] = useState<string | null>(null);
-    const [allProfiles, setAllProfiles] = useState<UserProfile[]>([]);
-
-    useEffect(() => {
-        // If userProfile is available, fetch all profiles
-        if (userProfile) {
-            const fetchProfiles = async () => {
-                const { data, error } = await supabase
-                    .from('profiles')
-                    .select('username,avatar_url')
-                    .neq('id', userProfile.id); // Exclude current user
-
-                if (data) {
-                    setAllProfiles(data);
-                } else {
-                    console.error('Error fetching profiles:', error);
-                }
-            };
-            fetchProfiles();
-        }
-    }, [userProfile]);
 
     const favouriteCounts = useMemo(() => {
         const m = new Map<number, number>();
@@ -133,26 +110,14 @@ const App: React.FC = () => {
                     <StatsOverview readBooks={readBooks} backlogBooks={backlogBooks} />
                     <MembersStrip profiles={allProfiles} />
 
-                    <nav className="tab-nav">
-                        {(['read', 'backlog', 'polls', 'traveling', 'favourites'] as Tab[]).map((tab) => (
-                            <button
-                                key={tab}
-                                className={`tab-btn ${currentTab === tab ? 'active' : ''}`}
-                                onClick={() => setCurrentTab(tab)}
-                            >
-                                <span>
-                                    {tab === 'read' && (thankfulMode ? '📖 Already Read' : '📚 Already Read')}
-                                    {tab === 'backlog' && (thankfulMode ? '🌰 Book Wishlist' : '💡 Book Wishlist')}
-                                    {tab === 'polls' && (thankfulMode ? '🥧 Interactive Polls' : '🗳️ Interactive Polls')}
-                                    {tab === 'traveling' && (thankfulMode ? '🍁 Traveling Book' : '🎒 Traveling Book')}
-                                    {tab === 'favourites' && (thankfulMode ? '🧡 Favourites' : '💖 Favourites')}
-                                </span>
-                                {tab === 'read' && <span className="tab-count">{readBooks.length}</span>}
-                                {tab === 'backlog' && <span className="tab-count">{backlogBooks.length}</span>}
-                                {tab === 'favourites' && <span className="tab-count">{myFavouriteIds.length}/3</span>}
-                            </button>
-                        ))}
-                    </nav>
+                    <NavigationTabs
+                        currentTab={currentTab}
+                        thankfulMode={thankfulMode}
+                        readCount={readBooks.length}
+                        backlogCount={backlogBooks.length}
+                        favouriteCount={myFavouriteIds.length}
+                        onSelectTab={setCurrentTab}
+                    />
                 </header>
 
                 <main>
@@ -206,32 +171,19 @@ const App: React.FC = () => {
 
                 <LastBookRecap book={[...readBooks].reverse().find(b => b.discussion_notes)} />
 
-                {/* Modals */}
-                {activeModal === 'genreCloud' && (
-                    <GenreCloudModal
-                        onClose={() => setActiveModal(null)}
-                        onSelectGenre={(genre) => {
-                            updateActiveFilter('genreFilter', genre);
-                            document.getElementById('toolbar')?.scrollIntoView({ behavior: 'smooth' });
-                        }}
-                    />
-                )}
-                {activeModal === 'profile' && userProfile && (
-                    <ProfileSettings
-                        profile={userProfile}
-                        onClose={() => setActiveModal(null)}
-                        onProfileUpdated={setUserProfile}
-                    />
-                )}
-                {activeModal === 'submit' && userProfile && (
-                    <SubmitBookModal
-                        userProfile={userProfile}
-                        onClose={() => setActiveModal(null)}
-                        onBookSubmitted={(newBook) => {
-                            setBacklogBooks(prev => [...prev, newBook].sort((a, b) => a.id - b.id));
-                        }}
-                    />
-                )}
+                <AppModals
+                    activeModal={activeModal}
+                    userProfile={userProfile}
+                    onClose={() => setActiveModal(null)}
+                    onSelectGenre={(genre) => {
+                        updateActiveFilter('genreFilter', genre);
+                        document.getElementById('toolbar')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    onProfileUpdated={setUserProfile}
+                    onBookSubmitted={(newBook) => {
+                        setBacklogBooks(prev => [...prev, newBook].sort((a, b) => a.id - b.id));
+                    }}
+                />
 
                 {thankfulMode && <ThankfulEffects />}
                 {favToast && <div className="fav-toast" role="status">{favToast}</div>}

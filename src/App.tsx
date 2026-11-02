@@ -70,26 +70,36 @@ const App: React.FC = () => {
         }
     };
 
-    // Halloween "Spooky Mode" state (persisted in localStorage, defaults to ON for October)
-    const [spookyMode, setSpookyMode] = useState<boolean>(() => {
-        const saved = localStorage.getItem('spooky_mode');
+    // November "Thankful Mode" state (persisted in localStorage, defaults to ON for November)
+    const [thankfulMode, setThankfulMode] = useState<boolean>(() => {
+        const saved = localStorage.getItem('thankful_mode');
         return saved !== null ? saved === 'true' : true;
     });
 
     useEffect(() => {
-        document.body.classList.toggle('spooky-theme', spookyMode);
-        localStorage.setItem('spooky_mode', String(spookyMode));
-    }, [spookyMode]);
+        document.body.classList.remove('spooky-theme');
+        localStorage.removeItem('spooky_mode');
+        document.body.classList.toggle('thankful-theme', thankfulMode);
+        localStorage.setItem('thankful_mode', String(thankfulMode));
+    }, [thankfulMode]);
 
-    // Trick-or-Treat Candy Particles & Toast
-    const [candyParticles, setCandyParticles] = useState<{ id: number; x: number; y: number; tx: number; ty: number; rot: number; emoji: string }[]>([]);
-    const [candyToast, setCandyToast] = useState<string | null>(null);
+    // Gratitude Burst Particles & Toast
+    const [gratitudeParticles, setGratitudeParticles] = useState<{ id: number; x: number; y: number; tx: number; ty: number; rot: number; emoji: string }[]>([]);
+    const [gratitudeToast, setGratitudeToast] = useState<string | null>(null);
 
-    const triggerTrickOrTreat = (e: React.MouseEvent) => {
+    const gratitudeMessages = [
+        '🍂 Thankful for every page we turned together!',
+        '☕ Grateful for cozy coffee chats and great books.',
+        '📚 Thank you for being part of this book club!',
+        '🧡 Grateful for stories that made us think and feel.',
+        '🕯️ Here’s to warm blankets and good reads this November.'
+    ];
+
+    const triggerGratitude = (e: React.MouseEvent) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const startX = rect.left + rect.width / 2;
         const startY = rect.top;
-        const emojis = ['🍬', '🍭', '🍫', '🎃', '👻', '🦇', '🕸️', '✨'];
+        const emojis = ['🍂', '🍁', '🧡', '☕', '🥧', '🌰', '📚', '✨'];
         const newParticles = Array.from({ length: 18 }).map((_, i) => {
             const dist = 90 + Math.random() * 140;
             return {
@@ -102,12 +112,12 @@ const App: React.FC = () => {
                 emoji: emojis[Math.floor(Math.random() * emojis.length)]
             };
         });
-        setCandyParticles(prev => [...prev, ...newParticles]);
-        setCandyToast("🎃 Trick or treat! Happy spooky reading season! 🍬");
+        setGratitudeParticles(prev => [...prev, ...newParticles]);
+        setGratitudeToast(gratitudeMessages[Math.floor(Math.random() * gratitudeMessages.length)]);
         setTimeout(() => {
-            setCandyParticles(prev => prev.filter(p => !newParticles.some(np => np.id === p.id)));
+            setGratitudeParticles(prev => prev.filter(p => !newParticles.some(np => np.id === p.id)));
         }, 1700);
-        setTimeout(() => setCandyToast(null), 3500);
+        setTimeout(() => setGratitudeToast(null), 3500);
     };
 
     useEffect(() => {
@@ -264,9 +274,9 @@ const App: React.FC = () => {
     return (
         <>
             <div
-                className={spookyMode ? 'spooky-banner' : undefined}
+                className={thankfulMode ? 'thankful-banner' : undefined}
                 style={{
-                    background: spookyMode ? undefined : 'linear-gradient(90deg, var(--accent), var(--success))',
+                    background: thankfulMode ? undefined : 'linear-gradient(90deg, var(--accent), var(--success))',
                     padding: '0.75rem',
                     textAlign: 'center',
                     fontWeight: 600,
@@ -278,8 +288,8 @@ const App: React.FC = () => {
                     boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
                 }}
             >
-                <span style={{ fontSize: '1.25rem' }}>{spookyMode ? '🎃' : '📍'}</span>
-                {spookyMode
+                <span style={{ fontSize: '1.25rem' }}>{thankfulMode ? '🍁' : '📍'}</span>
+                {thankfulMode
                     ? 'Thankful November Session: 17 November at 18:30 - Douwe Egberts, Zwolle Centrum 🍂'
                     : 'Next Session: 17 November at 18:30 - Douwe Egberts, Zwolle Centrum'}
             </div>
@@ -288,10 +298,10 @@ const App: React.FC = () => {
                 <header>
                     <div className="brand-row" style={{ alignItems: 'flex-start' }}>
                         <div className="title-group">
-                            <h1>{spookyMode ? 'Spooky Book Club 🎃' : 'Book Club Hub 📖'}</h1>
+                            <h1>{thankfulMode ? 'Thankful Book Club 🍂' : 'Book Club Hub 📖'}</h1>
                             <p>
-                                {spookyMode
-                                    ? 'Haunted read collection, autumn wishlist, and monthly multiplayer voting'
+                                {thankfulMode
+                                    ? 'Cherished reads, cozy wishlist, and grateful monthly voting'
                                     : 'Already read collection, voting wishlist, and monthly voting dashboard'}
                             </p>
                         </div>
@@ -300,11 +310,11 @@ const App: React.FC = () => {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                                 <button
                                     type="button"
-                                    className={`spooky-toggle-btn ${spookyMode ? 'active' : ''}`}
-                                    onClick={() => setSpookyMode(prev => !prev)}
-                                    title="Toggle Halloween Spooky Theme"
+                                    className={`thankful-toggle-btn ${thankfulMode ? 'active' : ''}`}
+                                    onClick={() => setThankfulMode(prev => !prev)}
+                                    title="Toggle November Thankful Theme"
                                 >
-                                    <span>{spookyMode ? '🎃 Spooky: ON' : '👻 Spooky: OFF'}</span>
+                                    <span>{thankfulMode ? '🍂 Thankful: ON' : '🍁 Thankful: OFF'}</span>
                                 </button>
                                 <button
                                     onClick={() => setIsProfileModalOpen(true)}
@@ -370,33 +380,33 @@ const App: React.FC = () => {
                             className={`tab-btn ${currentTab === 'read' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('read')}
                         >
-                            <span>{spookyMode ? '🕸️ Already Read' : '📚 Already Read'}</span>
+                            <span>{thankfulMode ? '📖 Already Read' : '📚 Already Read'}</span>
                             <span className="tab-count">{readBooks.length}</span>
                         </button>
                         <button
                             className={`tab-btn ${currentTab === 'backlog' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('backlog')}
                         >
-                            <span>{spookyMode ? '🔮 Book Wishlist' : '💡 Book Wishlist'}</span>
+                            <span>{thankfulMode ? '🌰 Book Wishlist' : '💡 Book Wishlist'}</span>
                             <span className="tab-count">{backlogBooks.length}</span>
                         </button>
                         <button
                             className={`tab-btn ${currentTab === 'polls' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('polls')}
                         >
-                            <span>{spookyMode ? '🎃 Interactive Polls' : '🗳️ Interactive Polls'}</span>
+                            <span>{thankfulMode ? '🥧 Interactive Polls' : '🗳️ Interactive Polls'}</span>
                         </button>
                         <button
                             className={`tab-btn ${currentTab === 'traveling' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('traveling')}
                         >
-                            <span>{spookyMode ? '🦇 Traveling Book' : '🎒 Traveling Book'}</span>
+                            <span>{thankfulMode ? '🍁 Traveling Book' : '🎒 Traveling Book'}</span>
                         </button>
                         <button
                             className={`tab-btn ${currentTab === 'favourites' ? 'active' : ''}`}
                             onClick={() => handleTabSwitch('favourites')}
                         >
-                            <span>{spookyMode ? '🖤 Favourites' : '💖 Favourites'}</span>
+                            <span>{thankfulMode ? '🧡 Favourites' : '💖 Favourites'}</span>
                             <span className="tab-count">{myFavouriteIds.length}/3</span>
                         </button>
                     </nav>
@@ -539,50 +549,30 @@ const App: React.FC = () => {
                     />
                 )}
 
-                {/* Spooky Cobwebs, Bats & Trick-or-Treat Easter Egg */}
-                {spookyMode && (
+                {/* Falling Leaves & Gratitude Easter Egg */}
+                {thankfulMode && (
                     <>
-                        <svg className="cobweb-accent-left" viewBox="0 0 100 100" fill="none" stroke="currentColor">
-                            <path d="M0,0 L100,0 M0,0 L85,45 M0,0 L60,80 M0,0 L0,100" strokeWidth="0.8" />
-                            <path d="M25,0 Q20,15 0,25" strokeWidth="0.5" />
-                            <path d="M50,0 Q40,30 0,50" strokeWidth="0.5" />
-                            <path d="M75,0 Q60,50 0,75" strokeWidth="0.5" />
-                            <path d="M100,0 Q75,70 0,100" strokeWidth="0.5" />
-                        </svg>
-                        <svg className="cobweb-accent-right" viewBox="0 0 100 100" fill="none" stroke="currentColor">
-                            <path d="M100,0 L0,0 M100,0 L15,45 M100,0 L40,80 M100,0 L100,100" strokeWidth="0.8" />
-                            <path d="M75,0 Q80,15 100,25" strokeWidth="0.5" />
-                            <path d="M50,0 Q60,30 100,50" strokeWidth="0.5" />
-                            <path d="M25,0 Q40,50 100,75" strokeWidth="0.5" />
-                            <path d="M0,0 Q25,70 100,100" strokeWidth="0.5" />
-                        </svg>
-                        <div className="bats-container" aria-hidden="true">
-                            <svg className="flying-bat bat-1" viewBox="0 0 24 16">
-                                <path d="M12,5 C10,1 6,0 2,2 C4,6 4,10 7,12 C9,10 11,8 12,8 C13,8 15,10 17,12 C20,10 20,6 22,2 C18,0 14,1 12,5 Z" />
-                            </svg>
-                            <svg className="flying-bat bat-2" viewBox="0 0 24 16">
-                                <path d="M12,5 C10,1 6,0 2,2 C4,6 4,10 7,12 C9,10 11,8 12,8 C13,8 15,10 17,12 C20,10 20,6 22,2 C18,0 14,1 12,5 Z" />
-                            </svg>
-                            <svg className="flying-bat bat-3" viewBox="0 0 24 16">
-                                <path d="M12,5 C10,1 6,0 2,2 C4,6 4,10 7,12 C9,10 11,8 12,8 C13,8 15,10 17,12 C20,10 20,6 22,2 C18,0 14,1 12,5 Z" />
-                            </svg>
+                        <div className="leaves-container" aria-hidden="true">
+                            {['🍂', '🍁', '🍂', '🍁', '🍂', '🍁'].map((leaf, i) => (
+                                <span key={i} className="falling-leaf">{leaf}</span>
+                            ))}
                         </div>
                         <button
-                            className="trick-or-treat-btn"
-                            onClick={triggerTrickOrTreat}
-                            title="Click for Halloween candy!"
+                            className="gratitude-btn"
+                            onClick={triggerGratitude}
+                            title="Share some gratitude!"
                             type="button"
                         >
-                            <span>🎃 Trick or Treat!</span>
+                            <span>🧡 Give Thanks</span>
                         </button>
                     </>
                 )}
-                {candyToast && <div className="spooky-toast">{candyToast}</div>}
+                {gratitudeToast && <div className="thankful-toast" role="status">{gratitudeToast}</div>}
                 {favToast && <div className="fav-toast" role="status">{favToast}</div>}
-                {candyParticles.map(p => (
+                {gratitudeParticles.map(p => (
                     <span
                         key={p.id}
-                        className="candy-particle"
+                        className="gratitude-particle"
                         style={{
                             left: p.x,
                             top: p.y,

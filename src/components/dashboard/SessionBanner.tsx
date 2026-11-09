@@ -30,13 +30,13 @@ function createGoogleCalendarUrl(title: string, start: Date, end: Date, details:
 }
 
 interface SessionBannerProps {
-    thankfulMode: boolean;
+    christmasMode: boolean;
 }
 
-export const SessionBanner: React.FC<SessionBannerProps> = ({ thankfulMode }) => {
+export const SessionBanner: React.FC<SessionBannerProps> = ({ christmasMode }) => {
     const countdown = useMemo(() => getDaysRemaining(SESSION_START), []);
     const gCalUrl = useMemo(() => createGoogleCalendarUrl(
-        'Thankful Book Club Session 🍂',
+        'Book Club Session 📚',
         SESSION_START,
         SESSION_END,
         'Monthly book club gathering, catch-ups, and voting discussion!',
@@ -49,9 +49,9 @@ export const SessionBanner: React.FC<SessionBannerProps> = ({ thankfulMode }) =>
 
     return (
         <div
-            className={thankfulMode ? 'thankful-banner' : undefined}
+            className={christmasMode ? 'christmas-banner' : undefined}
             style={{
-                background: thankfulMode ? undefined : 'linear-gradient(90deg, var(--accent), var(--success))',
+                background: christmasMode ? undefined : 'linear-gradient(90deg, var(--accent), var(--success))',
                 padding: '0.65rem 1rem',
                 fontWeight: 600,
                 color: 'white',
@@ -64,9 +64,9 @@ export const SessionBanner: React.FC<SessionBannerProps> = ({ thankfulMode }) =>
                 fontSize: '0.92rem'
             }}
         >
-            <span style={{ fontSize: '1.25rem' }}>{thankfulMode ? '🍁' : '📍'}</span>
+            <span style={{ fontSize: '1.25rem' }}>{christmasMode ? '🎄' : '📍'}</span>
             <span>
-                {thankfulMode ? 'Thankful November Session: ' : 'Next Session: '}
+                {christmasMode ? 'Book Club Session: ' : 'Next Session: '}
                 17 November at 18:30 -
                 <a
                     href="https://maps.google.com/?q=Douwe+Egberts+Zwolle"

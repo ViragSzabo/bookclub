@@ -6,8 +6,8 @@ import type { UserProfile } from '../../types';
 interface HeaderBarProps {
     session: Session;
     userProfile: UserProfile | null;
-    thankfulMode: boolean;
-    onToggleThankful: () => void;
+    christmasMode: boolean;
+    onToggleChristmas: () => void;
     onOpenGenreCloud: () => void;
     onOpenProfile: () => void;
 }
@@ -15,18 +15,18 @@ interface HeaderBarProps {
 export const HeaderBar: React.FC<HeaderBarProps> = ({
     session,
     userProfile,
-    thankfulMode,
-    onToggleThankful,
+    christmasMode,
+    onToggleChristmas,
     onOpenGenreCloud,
     onOpenProfile
 }) => {
     return (
         <div className="brand-row" style={{ alignItems: 'flex-start' }}>
             <div className="title-group">
-                <h1>{thankfulMode ? 'Thankful Book Club 🍂' : 'Book Club Hub 📖'}</h1>
+                <h1>{christmasMode ? 'Christmas Book Club 🎄' : 'Book Club Hub 📖'}</h1>
                 <p>
-                    {thankfulMode
-                        ? 'Cherished reads, cozy wishlist, and grateful monthly voting'
+                    {christmasMode
+                        ? 'Cozy reads, festive wishlist, and a little December cheer'
                         : 'Already read collection, voting wishlist, and monthly voting dashboard'}
                 </p>
             </div>
@@ -35,7 +35,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     <button
                         type="button"
-                        className="thankful-toggle-btn"
+                        className="christmas-toggle-btn"
                         onClick={onOpenGenreCloud}
                         title="View the Club's Taste Cloud"
                         style={{
@@ -49,11 +49,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
                     <button
                         type="button"
-                        className={`thankful-toggle-btn ${thankfulMode ? 'active' : ''}`}
-                        onClick={onToggleThankful}
-                        title="Toggle November Thankful Theme"
+                        className={`christmas-toggle-btn ${christmasMode ? 'active' : ''}`}
+                        onClick={onToggleChristmas}
+                        title="Toggle Christmas theme"
                     >
-                        <span>{thankfulMode ? '🍂 Thankful: ON' : '🍁 Thankful: OFF'}</span>
+                        <span>{christmasMode ? '🎄 Christmas: ON' : '❄️ Christmas: OFF'}</span>
                     </button>
 
                     <button

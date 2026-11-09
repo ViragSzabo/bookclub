@@ -83,7 +83,7 @@ const BookCard: React.FC<BookCardProps> = ({ book, index, currentTab, userProfil
                 <div className="book-tags">
                     <span className="tag tag-genre">{book.genre}</span>
                     {isCozyGenre && (
-                        <span className="tag tag-cozy">🍂 Cozy Read</span>
+                        <span className="tag tag-cozy">☕ Cozy Read</span>
                     )}
                     <span className={`tag ${isLong ? 'tag-warn' : 'tag-pages'}`}>
                         {book.pages} pages

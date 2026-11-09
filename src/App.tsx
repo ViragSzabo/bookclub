@@ -13,7 +13,7 @@ import HeaderBar from './components/dashboard/HeaderBar';
 import StatsOverview from './components/dashboard/StatsOverview';
 import MembersStrip from './components/dashboard/MembersStrip';
 import BooksToolbar, { type FilterState } from './components/dashboard/BooksToolbar';
-import ThankfulEffects from './components/dashboard/ThankfulEffects';
+import ChristmasEffects from './components/dashboard/ChristmasEffects';
 import AppModals from './components/dashboard/AppModals';
 
 import { useBookClubData } from './hooks/useBookClubData';
@@ -21,7 +21,6 @@ import { useFavourites } from './lib/useFavourites';
 
 import './styles/highlights.css';
 import './styles/favourites.css';
-import './styles/thankful.css';
 import NavigationTabs, { type Tab } from './components/dashboard/NavigationTabs';
 
 const initialFilters: FilterState = { searchQuery: '', genreFilter: 'ALL', pageFilter: 'ALL', sortBy: 'DEFAULT' };
@@ -58,17 +57,18 @@ const App: React.FC = () => {
         }
     };
 
-    // Thankful Theme Persistence
-    const [thankfulMode, setThankfulMode] = useState<boolean>(() => {
-        const saved = localStorage.getItem('thankful_mode');
+    // Keep the previous setting as a fallback so existing users retain their theme preference.
+    const [christmasMode, setChristmasMode] = useState<boolean>(() => {
+        const saved = localStorage.getItem('christmas_mode') ?? localStorage.getItem('thankful_mode');
         return saved !== null ? saved === 'true' : true;
     });
 
     useEffect(() => {
         document.body.classList.remove('spooky-theme');
-        document.body.classList.toggle('thankful-theme', thankfulMode);
-        localStorage.setItem('thankful_mode', String(thankfulMode));
-    }, [thankfulMode]);
+        document.body.classList.remove('thankful-theme');
+        document.body.classList.toggle('christmas-theme', christmasMode);
+        localStorage.setItem('christmas_mode', String(christmasMode));
+    }, [christmasMode]);
 
     // Active filters & list
     const activeList = currentTab === 'read' ? readBooks : backlogBooks;
@@ -93,15 +93,15 @@ const App: React.FC = () => {
 
     return (
         <>
-            <SessionBanner thankfulMode={thankfulMode} />
+            <SessionBanner christmasMode={christmasMode} />
 
             <div className="container">
                 <header>
                     <HeaderBar
                         session={session}
                         userProfile={userProfile}
-                        thankfulMode={thankfulMode}
-                        onToggleThankful={() => setThankfulMode(prev => !prev)}
+                        christmasMode={christmasMode}
+                        onToggleChristmas={() => setChristmasMode(prev => !prev)}
                         onOpenGenreCloud={() => setActiveModal('genreCloud')}
                         onOpenProfile={() => setActiveModal('profile')}
                     />
@@ -112,7 +112,7 @@ const App: React.FC = () => {
 
                     <NavigationTabs
                         currentTab={currentTab}
-                        thankfulMode={thankfulMode}
+                        christmasMode={christmasMode}
                         readCount={readBooks.length}
                         backlogCount={backlogBooks.length}
                         favouriteCount={myFavouriteIds.length}
@@ -185,7 +185,7 @@ const App: React.FC = () => {
                     }}
                 />
 
-                {thankfulMode && <ThankfulEffects />}
+                {christmasMode && <ChristmasEffects />}
                 {favToast && <div className="fav-toast" role="status">{favToast}</div>}
             </div>
         </>

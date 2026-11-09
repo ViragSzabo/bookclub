@@ -4,7 +4,7 @@ export type Tab = 'read' | 'backlog' | 'polls' | 'traveling' | 'favourites';
 
 interface NavigationTabsProps {
     currentTab: Tab;
-    thankfulMode: boolean;
+    christmasMode: boolean;
     readCount: number;
     backlogCount: number;
     favouriteCount: number;
@@ -13,18 +13,18 @@ interface NavigationTabsProps {
 
 export const NavigationTabs: React.FC<NavigationTabsProps> = ({
     currentTab,
-    thankfulMode,
+    christmasMode,
     readCount,
     backlogCount,
     favouriteCount,
     onSelectTab
 }) => {
     const tabs: { id: Tab; label: string; count?: string | number }[] = [
-        { id: 'read', label: thankfulMode ? '📖 Already Read' : '📚 Already Read', count: readCount },
-        { id: 'backlog', label: thankfulMode ? '🌰 Book Wishlist' : '💡 Book Wishlist', count: backlogCount },
-        { id: 'polls', label: thankfulMode ? '🥧 Interactive Polls' : '🗳️ Interactive Polls' },
-        { id: 'traveling', label: thankfulMode ? '🍁 Traveling Book' : '🎒 Traveling Book' },
-        { id: 'favourites', label: thankfulMode ? '🧡 Favourites' : '💖 Favourites', count: `${favouriteCount}/3` }
+        { id: 'read', label: christmasMode ? '📖 Already Read' : '📚 Already Read', count: readCount },
+        { id: 'backlog', label: christmasMode ? '🎁 Book Wishlist' : '💡 Book Wishlist', count: backlogCount },
+        { id: 'polls', label: christmasMode ? '🎄 Interactive Polls' : '🗳️ Interactive Polls' },
+        { id: 'traveling', label: christmasMode ? '🚂 Traveling Book' : '🎒 Traveling Book' },
+        { id: 'favourites', label: christmasMode ? '❤️ Favourites' : '💖 Favourites', count: `${favouriteCount}/3` }
     ];
 
     return (

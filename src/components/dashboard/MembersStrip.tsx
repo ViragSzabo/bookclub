@@ -34,10 +34,11 @@ export const MembersStrip: React.FC<MembersStripProps> = ({ profiles }) => {
                 {profiles.map((p, idx) => (
                     <div
                         key={p.id || idx}
-                        title={`${p.display_name || 'Member'}${p.favourite_genres?.length ? ` · Loves: ${p.favourite_genres.slice(0, 2).join(', ')}` : ''}`}
+                        title={`${p.display_name || 'Member'}${p.favourite_genres?.length ? ` · Loves: ${p.favourite_genres.slice(0, 2).join(', ')}` : ''}${p.christmas_reading_mood ? ` · ${p.christmas_reading_mood} Christmas Reader` : ''}`}
                         style={{
                             width: 32,
                             height: 32,
+                            position: 'relative',
                             borderRadius: '50%',
                             marginLeft: idx === 0 ? 0 : -8,
                             border: '2px solid var(--card-bg, #1e1e1e)',
@@ -66,6 +67,11 @@ export const MembersStrip: React.FC<MembersStripProps> = ({ profiles }) => {
                             <img src={p.avatar_url} alt={p.display_name || 'Member'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         ) : (
                             (p.display_name?.charAt(0) || '?').toUpperCase()
+                        )}
+                        {p.christmas_reading_mood && (
+                            <span className="member-mood-indicator" aria-hidden="true">
+                                {p.christmas_reading_mood === 'Cozy' ? '☕' : p.christmas_reading_mood === 'Curious' ? '🔎' : p.christmas_reading_mood === 'Magical' ? '✨' : '🎄'}
+                            </span>
                         )}
                     </div>
                 ))}

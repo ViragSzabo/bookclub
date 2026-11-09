@@ -1,0 +1,697 @@
+.advent-entry-btn {
+    position: relative;
+}
+
+.advent-new-label {
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: #facc15;
+    color: #422006;
+    font-size: 0.68rem;
+    white-space: nowrap;
+}
+
+.advent-overlay {
+    z-index: 1100;
+    padding: 1rem;
+}
+
+.advent-modal {
+    width: min(940px, 100%);
+    max-height: min(92vh, 850px);
+    overflow-y: auto;
+    padding: clamp(1.1rem, 3vw, 2rem);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 95% 0%, rgba(185, 28, 28, 0.18), transparent 30%),
+        radial-gradient(circle at 0% 100%, rgba(22, 101, 52, 0.2), transparent 35%),
+        #111827;
+    color: var(--text-primary);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(22, 163, 74, 0.12);
+    animation: slideUp 0.3s ease-out;
+}
+
+.advent-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.advent-eyebrow,
+.advent-day-label {
+    color: #facc15;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.advent-preview-label {
+    display: inline-block;
+    margin: 0.1rem 0 0.5rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.1);
+    color: #fde68a;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.profile-mood-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 999px;
+    background: rgba(22, 101, 52, 0.24);
+    color: #fde68a;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dashboard-advent-board {
+    margin: 1.25rem 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid rgba(250, 204, 21, 0.22);
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(185, 28, 28, 0.12), transparent 35%),
+        rgba(2, 6, 23, 0.38);
+}
+
+.dashboard-advent-heading,
+.advent-shared-responses-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.dashboard-advent-heading h2 {
+    margin: 0.15rem 0;
+    color: #f8fafc;
+    font-size: 1.1rem;
+}
+
+.dashboard-advent-heading p:not(.advent-eyebrow) {
+    color: #cbd5e1;
+    font-size: 0.8rem;
+}
+
+.dashboard-advent-heading .advent-action {
+    flex: 0 0 auto;
+}
+
+.dashboard-advent-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 0.65rem;
+    max-height: 230px;
+    overflow-y: auto;
+    margin-top: 0.85rem;
+}
+
+.dashboard-advent-card {
+    padding: 0.7rem 0.8rem;
+    border: 1px solid rgba(203, 213, 225, 0.12);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    text-align: left;
+}
+
+.dashboard-advent-card > span {
+    color: #fde68a;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.dashboard-advent-card p {
+    margin: 0.35rem 0;
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-advent-card strong {
+    color: #94a3b8;
+    font-size: 0.7rem;
+}
+
+.dashboard-advent-empty {
+    margin-top: 0.7rem !important;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    text-align: left;
+}
+
+.member-mood-indicator {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    width: 15px;
+    height: 15px;
+    place-items: center;
+    border: 1px solid #111827;
+    border-radius: 50%;
+    background: #facc15;
+    font-size: 0.58rem;
+    line-height: 1;
+}
+
+.advent-modal-header h2 {
+    margin: 0.25rem 0 0.45rem;
+    color: #f8fafc;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.advent-intro {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+}
+
+.advent-close {
+    flex: 0 0 auto;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.advent-layout {
+    display: grid;
+    grid-template-columns: minmax(270px, 0.9fr) minmax(300px, 1.1fr);
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+.advent-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+    padding: 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: rgba(2, 6, 23, 0.42);
+}
+
+.advent-door {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 3.35rem;
+    border: 1px solid rgba(250, 204, 21, 0.24);
+    border-radius: 10px;
+    background: linear-gradient(145deg, rgba(22, 101, 52, 0.8), rgba(20, 83, 45, 0.55));
+    color: #fef3c7;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.advent-door.unlocked:hover {
+    transform: translateY(-2px);
+    border-color: #facc15;
+}
+
+.advent-door.selected {
+    border-color: #facc15;
+    background: linear-gradient(145deg, #b91c1c, #7f1d1d);
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2), 0 5px 16px rgba(127, 29, 29, 0.4);
+}
+
+.advent-door.locked {
+    border-color: rgba(148, 163, 184, 0.12);
+    background: rgba(51, 65, 85, 0.35);
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.advent-door-icon {
+    position: absolute;
+    top: 0.15rem;
+    right: 0.25rem;
+    color: #fde68a;
+    font-size: 0.55rem;
+}
+
+.advent-surprise {
+    min-height: 290px;
+    padding: 1.25rem;
+    border: 1px solid rgba(250, 204, 21, 0.22);
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.72);
+}
+
+.advent-surprise h3 {
+    margin: 0.6rem 0;
+    color: #f8fafc;
+    font-size: 1.35rem;
+}
+
+.advent-surprise > p,
+.advent-locked-message p {
+    color: #cbd5e1;
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+.advent-locked-message {
+    display: flex;
+    min-height: 210px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.advent-locked-message > span {
+    font-size: 2rem;
+}
+
+.advent-locked-message h3 {
+    margin-bottom: 0.35rem;
+}
+
+.advent-memory {
+    margin-top: 1rem;
+    padding: 0.9rem;
+    border-left: 3px solid #facc15;
+    border-radius: 0 10px 10px 0;
+    background: rgba(250, 204, 21, 0.07);
+}
+
+.advent-memory strong {
+    color: #fde68a;
+}
+
+.advent-memory p {
+    margin-top: 0.5rem;
+    color: #e2e8f0;
+    font-size: 0.88rem;
+    white-space: pre-wrap;
+}
+
+.advent-quiz {
+    margin-top: 0.8rem;
+}
+
+.advent-clue {
+    margin-top: 0.45rem;
+    border: 1px solid rgba(203, 213, 225, 0.16);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.035);
+    color: #e2e8f0;
+    font-size: 0.85rem;
+}
+
+.advent-clue summary {
+    padding: 0.55rem 0.75rem;
+    color: #fde68a;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.advent-clue p {
+    padding: 0 0.75rem 0.6rem;
+}
+
+.advent-select-label {
+    display: block;
+    margin-top: 0.8rem;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.advent-quiz select,
+.advent-response-form textarea,
+.profile-form select {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid rgba(203, 213, 225, 0.25);
+    border-radius: 9px;
+    background: #0f172a;
+    color: #f8fafc;
+    font: inherit;
+}
+
+.advent-quiz select {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+}
+
+.advent-response-form {
+    margin-top: 0.85rem;
+}
+
+.advent-response-form textarea {
+    resize: vertical;
+    min-height: 5rem;
+    font-size: 0.87rem;
+}
+
+.advent-response-form textarea::placeholder {
+    color: #94a3b8;
+}
+
+.advent-choice-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.advent-choice-options button {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid rgba(203, 213, 225, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.advent-choice-options button.chosen {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.14);
+    color: #fef3c7;
+}
+
+.advent-response-submit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.45rem;
+    color: #94a3b8;
+    font-size: 0.72rem;
+}
+
+.advent-form-error,
+.advent-form-success {
+    margin-top: 0.5rem !important;
+    font-size: 0.8rem !important;
+}
+
+.advent-form-error { color: #fca5a5 !important; }
+.advent-form-success { color: #86efac !important; }
+
+.advent-shared-responses {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(203, 213, 225, 0.14);
+}
+
+.advent-shared-responses-heading button {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid rgba(203, 213, 225, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.advent-shared-responses-heading button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.advent-shared-responses h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.55rem;
+    color: #f8fafc;
+    font-size: 0.86rem;
+}
+
+.advent-shared-responses h4 span {
+    min-width: 1.2rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.15);
+    color: #fde68a;
+    text-align: center;
+    font-size: 0.68rem;
+}
+
+.advent-shared-responses > p {
+    color: #94a3b8;
+    font-size: 0.78rem;
+}
+
+.advent-shared-response {
+    margin-top: 0.45rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.advent-shared-response strong {
+    color: #fde68a;
+    font-size: 0.75rem;
+}
+
+.advent-shared-response p {
+    margin-top: 0.15rem;
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.advent-guess-options,
+.advent-mood-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+}
+
+.advent-guess-options button,
+.advent-mood-options button {
+    padding: 0.5rem 0.7rem;
+    border: 1px solid rgba(203, 213, 225, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.advent-guess-options button.chosen,
+.advent-mood-options button.chosen {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.14);
+    color: #fef3c7;
+}
+
+.advent-action {
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #166534, #15803d);
+    color: white;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.advent-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.advent-action.secondary {
+    margin-top: 0;
+    border-color: rgba(203, 213, 225, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+}
+
+.advent-wish-board {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border: 1px solid rgba(250, 204, 21, 0.2);
+    border-radius: 16px;
+    background: rgba(2, 6, 23, 0.38);
+}
+
+.advent-board-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.advent-board-heading h3 {
+    margin-top: 0.15rem;
+    color: #f8fafc;
+    font-size: 1.15rem;
+}
+
+.advent-board-heading > span {
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    text-align: right;
+}
+
+.advent-board-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 0.65rem;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.advent-board-card {
+    padding: 0.75rem;
+    border: 1px solid rgba(203, 213, 225, 0.12);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.advent-board-card > span {
+    color: #fde68a;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.advent-board-card p {
+    margin: 0.4rem 0;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.advent-board-card strong {
+    color: #94a3b8;
+    font-size: 0.72rem;
+}
+
+.advent-board-empty,
+.advent-wish-board > p {
+    color: #94a3b8;
+    font-size: 0.82rem;
+}
+
+.advent-clear-mood {
+    padding: 0.45rem 0.7rem;
+    border: 1px solid rgba(252, 165, 165, 0.4);
+    border-radius: 999px;
+    background: rgba(127, 29, 29, 0.2);
+    color: #fecaca;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.advent-guess-result {
+    margin-top: 0.75rem !important;
+    font-weight: 700;
+}
+
+.advent-guess-result.correct { color: #86efac; }
+.advent-guess-result.incorrect { color: #fca5a5; }
+
+.advent-note {
+    margin-top: 0.75rem;
+    color: #fde68a !important;
+    font-size: 0.82rem !important;
+}
+
+.reading-mood-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    border-radius: 14px;
+    background: linear-gradient(110deg, rgba(22, 101, 52, 0.7), rgba(185, 28, 28, 0.5));
+    color: #fef3c7;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.12);
+}
+
+.reading-mood-badge > span {
+    font-size: 1.4rem;
+}
+
+.reading-mood-badge div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    text-align: left;
+}
+
+.reading-mood-badge small {
+    color: #cbd5e1;
+}
+
+.advent-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.1rem;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 700px) {
+    .advent-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .advent-door {
+        min-height: 2.9rem;
+    }
+
+    .advent-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .advent-board-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .advent-board-heading > span {
+        text-align: left;
+    }
+
+    .dashboard-advent-heading {
+        align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .advent-modal,
+    .advent-door {
+        animation: none;
+        transition: none;
+    }
+}

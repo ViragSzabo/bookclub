@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo } from 'react';
 import BookList from './components/BookList';
 import InteractivePoll from './components/InteractivePoll';
 import TravelingBookTracker from './components/TravelingBookTracker';
@@ -21,13 +21,16 @@ import { useFavourites } from './lib/useFavourites';
 
 import './styles/highlights.css';
 import './styles/favourites.css';
+import './styles/advent.css';
 import NavigationTabs, { type Tab } from './components/dashboard/NavigationTabs';
 
 const initialFilters: FilterState = { searchQuery: '', genreFilter: 'ALL', pageFilter: 'ALL', sortBy: 'DEFAULT' };
+const AdventCalendar = lazy(() => import('./components/dashboard/AdventCalendar'));
+const AdventClubBoard = lazy(() => import('./components/dashboard/AdventClubBoard'));
 
 const App: React.FC = () => {
     const [currentTab, setCurrentTab] = useState<Tab>('read');
-    const [activeModal, setActiveModal] = useState<'profile' | 'submit' | 'genreCloud' | null>(null);
+    const [activeModal, setActiveModal] = useState<'profile' | 'submit' | 'genreCloud' | 'advent' | null>(null);
     const [readFilters, setReadFilters] = useState<FilterState>(initialFilters);
     const [backlogFilters, setBacklogFilters] = useState<FilterState>(initialFilters);
 
@@ -82,6 +85,19 @@ const App: React.FC = () => {
         Array.from(new Set(activeList.map(b => b.genre))).sort(),
         [activeList]
     );
+    const today = new Date();
+    const adventPreviewMode = import.meta.env.DEV || new URLSearchParams(window.location.search).get('adventPreview') === '1';
+    const showAdventBoard = today.getMonth() === 11 || adventPreviewMode;
+    const adventDay = today.getMonth() === 11 ? Math.min(today.getDate(), 24) : 0;
+    const hasUnreadAdventDoor = adventDay > 0 &&
+        localStorage.getItem(`advent_seen_${today.getFullYear()}_${adventDay}`) !== 'true';
+    const handleOpenAdvent = () => {
+        const previewMode = import.meta.env.DEV || new URLSearchParams(window.location.search).get('adventPreview') === '1';
+        if (!previewMode && adventDay > 0) {
+            localStorage.setItem(`advent_seen_${today.getFullYear()}_${adventDay}`, 'true');
+        }
+        setActiveModal('advent');
+    };
 
     if (isResettingPassword) {
         return <ResetPasswordModal onClose={() => { setIsResettingPassword(false); window.location.hash = ''; }} />;
@@ -103,12 +119,19 @@ const App: React.FC = () => {
                         christmasMode={christmasMode}
                         onToggleChristmas={() => setChristmasMode(prev => !prev)}
                         onOpenGenreCloud={() => setActiveModal('genreCloud')}
+                        onOpenAdvent={handleOpenAdvent}
+                        hasUnreadAdventDoor={hasUnreadAdventDoor}
                         onOpenProfile={() => setActiveModal('profile')}
                     />
 
                     <BookOfTheMonth backlogBooks={backlogBooks} />
                     <StatsOverview readBooks={readBooks} backlogBooks={backlogBooks} />
                     <MembersStrip profiles={allProfiles} />
+                    {showAdventBoard && (
+                        <Suspense fallback={null}>
+                            <AdventClubBoard year={today.getFullYear()} previewMode={adventPreviewMode} />
+                        </Suspense>
+                    )}
 
                     <NavigationTabs
                         currentTab={currentTab}
@@ -184,6 +207,17 @@ const App: React.FC = () => {
                         setBacklogBooks(prev => [...prev, newBook].sort((a, b) => a.id - b.id));
                     }}
                 />
+
+                {activeModal === 'advent' && (
+                    <Suspense fallback={null}>
+                        <AdventCalendar
+                            readBooks={readBooks}
+                            userProfile={userProfile}
+                            onProfileUpdated={setUserProfile}
+                            onClose={() => setActiveModal(null)}
+                        />
+                    </Suspense>
+                )}
 
                 {christmasMode && <ChristmasEffects />}
                 {favToast && <div className="fav-toast" role="status">{favToast}</div>}

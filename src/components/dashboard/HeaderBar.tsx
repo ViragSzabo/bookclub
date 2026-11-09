@@ -9,6 +9,8 @@ interface HeaderBarProps {
     christmasMode: boolean;
     onToggleChristmas: () => void;
     onOpenGenreCloud: () => void;
+    onOpenAdvent: () => void;
+    hasUnreadAdventDoor: boolean;
     onOpenProfile: () => void;
 }
 
@@ -18,6 +20,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     christmasMode,
     onToggleChristmas,
     onOpenGenreCloud,
+    onOpenAdvent,
+    hasUnreadAdventDoor,
     onOpenProfile
 }) => {
     return (
@@ -49,6 +53,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
                     <button
                         type="button"
+                        className="christmas-toggle-btn advent-entry-btn"
+                        onClick={onOpenAdvent}
+                        title="Open the Book Club Advent Calendar"
+                    >
+                        <span>🎁 Advent</span>
+                        {hasUnreadAdventDoor && <span className="advent-new-label">Today's door</span>}
+                    </button>
+
+                    <button
+                        type="button"
                         className={`christmas-toggle-btn ${christmasMode ? 'active' : ''}`}
                         onClick={onToggleChristmas}
                         title="Toggle Christmas theme"
@@ -76,6 +90,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                         <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                             {userProfile?.display_name || session.user.email}
                         </span>
+                        {userProfile?.christmas_reading_mood && (
+                            <span className="profile-mood-chip" title={`${userProfile.christmas_reading_mood} Christmas Reader`}>
+                                {userProfile.christmas_reading_mood === 'Cozy' ? '☕' : userProfile.christmas_reading_mood === 'Curious' ? '🔎' : userProfile.christmas_reading_mood === 'Magical' ? '✨' : '🎄'}
+                                {' '}{userProfile.christmas_reading_mood}
+                            </span>
+                        )}
                         {userProfile?.role === 'ADMIN' && (
                             <span style={{ background: '#fef08a', color: '#854d0e', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold' }}>ADMIN</span>
                         )}

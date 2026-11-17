@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import BookList from './components/BookList';
+import BookList from './components/books/BookList';
 import InteractivePoll from './components/InteractivePoll';
-import TravelingBookTracker from './components/TravelingBookTracker';
+import TravelingBookTracker from './components/books/TravelingBookTracker';
 import Auth from './components/Auth';
 import ResetPasswordModal from './components/ResetPasswordModal';
-import BookOfTheMonth from './components/BookOfTheMonth';
+import BookOfTheMonth from './components/books/BookOfTheMonth';
 import LastBookRecap from './components/LastBookRecap';
 import FavouritesTab from './components/FavouritesTab';
 

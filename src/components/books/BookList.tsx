@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Book, UserProfile } from '../types';
+import type { Book, UserProfile } from '../../types';
 import BookCard from './BookCard';
 
 interface BookListProps {

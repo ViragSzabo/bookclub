@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 
-// 17 November 2026, 18:30 – 20:30 CET
-const SESSION_START = new Date('2026-11-17T18:30:00+01:00');
-const SESSION_END = new Date('2026-11-17T20:30:00+01:00');
+// 15 December 2026, 18:30 – 20:30 CET
+const SESSION_START = new Date('2026-12-15T18:30:00+01:00');
+const SESSION_END = new Date('2026-12-15T20:30:00+01:00');
 
 function getDaysRemaining(targetDate: Date): { days: number; isToday: boolean; isPast: boolean } {
     const now = new Date();
@@ -66,8 +66,8 @@ export const SessionBanner: React.FC<SessionBannerProps> = ({ thankfulMode }) =>
         >
             <span style={{ fontSize: '1.25rem' }}>{thankfulMode ? '🍁' : '📍'}</span>
             <span>
-                {thankfulMode ? 'Thankful November Session: ' : 'Next Session: '}
-                17 November at 18:30 -
+                {thankfulMode ? 'Magical December Session: ' : 'Next Session: '}
+                {SESSION_START.getDate()} {SESSION_START.toLocaleString('default', { month: 'long'})} at {SESSION_START.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })} -{' '}
                 <a
                     href="https://maps.google.com/?q=Douwe+Egberts+Zwolle"
                     target="_blank"

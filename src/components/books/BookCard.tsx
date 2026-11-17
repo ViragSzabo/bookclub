@@ -44,7 +44,13 @@ const BookCard: React.FC<BookCardProps> = ({
 
         if (window.confirm(confirmMessage)) {
             setIsDeleting(true);
-            await onDeleteBook(book.id);
+            try {
+                await onDeleteBook(book.id);
+            } catch (error) {
+                window.alert(error instanceof Error ? error.message : 'Could not remove book.');
+            } finally {
+                setIsDeleting(false);
+            }
         }
     };
 

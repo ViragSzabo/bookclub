@@ -26,7 +26,8 @@ async function fixPolicies() {
         await client.query(`DROP POLICY IF EXISTS "Users can insert books" ON books;`);
         await client.query(`
             CREATE POLICY "Users can insert books" ON books 
-            FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+            FOR INSERT TO authenticated
+            WITH CHECK (submitted_by = (SELECT auth.uid()));
         `);
 
         // Traveling History Table Policies

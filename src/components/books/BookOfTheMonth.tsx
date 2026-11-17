@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
-import type { Book } from '../types';
+import { supabase } from '../../lib/supabase';
+import type { Book } from '../../types';
 
 interface Props {
     backlogBooks: Book[];

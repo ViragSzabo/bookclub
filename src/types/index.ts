@@ -10,6 +10,7 @@ export interface Book {
     discussion_notes?: string | null;
     read_at?: string | null;
     description?: string | null;
+    submitted_by?: string | null;
 }
 
 export interface TravelingEntry {

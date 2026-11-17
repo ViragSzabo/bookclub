@@ -29,8 +29,7 @@ const BookCard: React.FC<BookCardProps> = ({
     const animationDelay = `${(index * 0.05).toFixed(2)}s`;
 
     const isAdmin = userProfile?.role === 'ADMIN';
-    const isOwner = Boolean(userProfile?.display_name) &&
-        book.suggester?.trim().toLowerCase() === userProfile?.display_name?.trim().toLowerCase();
+    const isOwner = Boolean(userProfile?.id && book.submitted_by === userProfile.id);
 
     const canDelete = isAdmin || (currentTab === 'backlog' && isOwner);
 

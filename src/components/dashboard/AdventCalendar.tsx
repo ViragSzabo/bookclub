@@ -337,10 +337,9 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
     onClose
 }) => {
     const now = new Date();
-    const previewMode = import.meta.env.DEV || new URLSearchParams(window.location.search).get('adventPreview') === '1';
-    const unlockedDay = previewMode ? 24 : getUnlockedDay(now);
+    const unlockedDay = getUnlockedDay(now);
     const year = now.getFullYear();
-    const [selectedDay, setSelectedDay] = useState(previewMode ? 1 : Math.max(1, unlockedDay));
+    const [selectedDay, setSelectedDay] = useState(Math.max(1, unlockedDay));
     const [selectedGuess, setSelectedGuess] = useState<number | null>(null);
     const [guessSubmitted, setGuessSubmitted] = useState(false);
     const [moodOverride, setMoodOverride] = useState<ReadingMood | null | undefined>(undefined);
@@ -352,7 +351,7 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
     const [badgeSaving, setBadgeSaving] = useState(false);
     const [badgeError, setBadgeError] = useState<string | null>(null);
     const { responses, setResponses, loading: responsesLoading, error: responsesError, refresh: refreshResponses } =
-        useAdventResponses(year, !previewMode);
+        useAdventResponses(year, true);
 
     const entry = ADVENT_ENTRIES[selectedDay - 1];
     const isUnlocked = selectedDay <= unlockedDay;
@@ -363,7 +362,7 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
         response.year === year && response.day === selectedDay && response.user_id === userProfile?.id
     );
     const draft = drafts[selectedDay] ?? currentResponse?.response ?? '';
-    const isResponseRevealed = (response: AdventResponse) => previewMode || response.day < unlockedDay;
+    const isResponseRevealed = (response: AdventResponse) => response.day < unlockedDay;
     const dayResponses = responses.filter(response =>
         response.year === year && response.day === selectedDay && isResponseRevealed(response)
     );
@@ -386,7 +385,6 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
         }
         setMoodOverride(mood);
         setBadgeError(null);
-        if (previewMode) return;
         if (!userProfile) {
             setBadgeError('Your profile is still loading. Please try again in a moment.');
             return;
@@ -418,24 +416,6 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
         setResponseError(null);
         setResponseMessage(null);
 
-        if (previewMode) {
-            if (!userProfile) return;
-            setResponses(current => {
-                const next = current.filter(response => !(response.user_id === userProfile.id && response.year === year && response.day === selectedDay));
-                return [{
-                    id: `preview-${userProfile.id}-${year}-${selectedDay}`,
-                    user_id: userProfile.id,
-                    year,
-                    day: selectedDay,
-                    response: responseText,
-                    created_at: new Date().toISOString(),
-                    display_name: userProfile.display_name || 'You'
-                }, ...next];
-            });
-            setDrafts(current => ({ ...current, [selectedDay]: responseText }));
-            setResponseMessage('Preview answer added to the club board for this session. It was not saved to Supabase.');
-            return;
-        }
         if (!userProfile) {
             setResponseError('Your profile is still loading. Please try again in a moment.');
             return;
@@ -486,13 +466,10 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
                     <div>
                         <p className="advent-eyebrow">A little surprise for every day</p>
                         <h2 id="advent-title">Book Club Advent 🎄</h2>
-                        {previewMode && <span className="advent-preview-label">PREVIEW MODE · ALL DOORS OPEN</span>}
                         <p className="advent-intro">
-                            {previewMode
-                                ? 'Preview all 24 surprises. Preview answers stay in this session and badges are not saved.'
-                                : unlockedDay === 0
-                                    ? 'The first little surprise arrives on December 1. Come back then to open a door!'
-                                    : 'Open today’s door, revisit earlier surprises, and share a little cheer with the club.'}
+                            {unlockedDay === 0
+                                ? 'The first little surprise arrives on December 1. Come back then to open a door!'
+                                : 'Open today’s door, revisit earlier surprises, and share a little cheer with the club.'}
                         </p>
                     </div>
                     <button className="advent-close" type="button" onClick={onClose} aria-label="Close Advent calendar">×</button>
@@ -557,7 +534,7 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
                                         )}
                                     </div>
                                 )}
-                                
+
                                 {entry.kind === 'game' && (
                                     gameBooks.length > 1 && answerBook ? (
                                         <div className="advent-quiz">
@@ -651,7 +628,7 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
                                                         <p>{response.response}</p>
                                                     </div>
                                                 ))
-                                            ) : currentResponse && !previewMode ? (
+                                            ) : currentResponse ? (
                                                 <p>Your answer is saved. Everyone’s answers will be revealed tomorrow.</p>
                                             ) : (
                                                 <p>Be the first to share an answer!</p>
@@ -697,7 +674,6 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
                                         )}
                                         {badgeSaving && <p className="advent-form-success">Saving your profile badge...</p>}
                                         {badgeError && <p className="advent-form-error" role="alert">{badgeError}</p>}
-                                        {previewMode && <p className="advent-note">Preview only: changes will not be saved to your profile.</p>}
                                     </div>
                                 )}
                             </>
@@ -732,11 +708,9 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
                         </div>
                     ) : (
                         <p className="advent-board-empty">
-                            {previewMode
-                                ? 'Preview a response door to try adding a note to this board. Preview answers are not saved.'
-                                : unlockedDay > 0 && responses.some(response => response.day === unlockedDay)
-                                    ? 'Today’s wishes and answers will appear here tomorrow.'
-                                    : 'Shared answers, wishes, and Christmas notes will appear here.'}
+                            {unlockedDay > 0 && responses.some(response => response.day === unlockedDay)
+                                ? 'Today’s wishes and answers will appear here tomorrow.'
+                                : 'Shared answers, wishes, and Christmas notes will appear here.'}
                         </p>
                     )}
                 </section>

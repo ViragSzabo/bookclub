@@ -67,7 +67,7 @@ export const SessionBanner: React.FC<SessionBannerProps> = ({ christmasMode }) =
             <span style={{ fontSize: '1.25rem' }}>{christmasMode ? '🎄' : '📍'}</span>
             <span>
                 {christmasMode ? 'Book Club Session: ' : 'Next Session: '}
-                17 November at 18:30 -
+                15 November at 18:30 -
                 <a
                     href="https://maps.google.com/?q=Douwe+Egberts+Zwolle"
                     target="_blank"

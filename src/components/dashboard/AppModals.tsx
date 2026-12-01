@@ -1,7 +1,7 @@
 import React from 'react';
 import GenreCloudModal from '../GenreCloudModal';
 import ProfileSettings from '../ProfileSettings';
-import SubmitBookModal from '../SubmitBookModal';
+import SubmitBookModal from '../books/SubmitBookModal';
 import type { UserProfile, Book } from '../../types';
 
 interface AppModalsProps {

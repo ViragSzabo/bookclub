@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 
-// 17 November 2026, 18:30 – 20:30 CET
-const SESSION_START = new Date('2026-11-17T18:30:00+01:00');
-const SESSION_END = new Date('2026-11-17T20:30:00+01:00');
+// 15 December 2026, 18:30 – 20:30 CET
+const SESSION_START = new Date('2026-12-15T18:30:00+01:00');
+const SESSION_END = new Date('2026-12-15T20:30:00+01:00');
 
 function getDaysRemaining(targetDate: Date): { days: number; isToday: boolean; isPast: boolean } {
     const now = new Date();

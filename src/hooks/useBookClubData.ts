@@ -100,18 +100,23 @@ export function useBookClubData() {
     }, [session]);
 
     const deleteBook = async (bookId: number) => {
-        if (!supabase) return;
-        try {
-            const { error } = await supabase.from('books').delete().eq('id', bookId);
-            if (error) {
-                alert(`Could not delete book: ${error.message}`);
-                return;
-            }
-            setReadBooks(prev => prev.filter(b => b.id !== bookId));
-            setBacklogBooks(prev => prev.filter(b => b.id !== bookId));
-        } catch (err: any) {
-            alert(`An error occurred while deleting: ${err.message}`);
+        const { data, error } = await supabase
+            .from('books')
+            .delete()
+            .eq('id', bookId)
+            .select('id')
+            .maybeSingle();
+
+        if (error) {
+            throw new Error(`Could not remove book: ${error.message}`);
         }
+
+        if (!data) {
+            throw new Error('Book was not removed. You may not have permission to remove it.');
+        }
+
+        setReadBooks(prev => prev.filter(b => b.id !== bookId));
+        setBacklogBooks(prev => prev.filter(b => b.id !== bookId));
     };
 
     return {

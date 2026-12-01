@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
-import type { TravelingEntry } from '../types';
+import { supabase } from '../../lib/supabase';
+import type { TravelingEntry } from '../../types';
 
 const TravelingBookTracker: React.FC = () => {
     const [history, setHistory] = useState<(TravelingEntry & { id: number })[]>([]);

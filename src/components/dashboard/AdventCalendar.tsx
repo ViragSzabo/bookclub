@@ -10,40 +10,319 @@ interface AdventCalendarProps {
     onClose: () => void;
 }
 
-type AdventEntry =
+type AdventExtras = {
+    song?: {
+        title: string;
+        artist: string;
+        youtubeUrl: string;
+    };
+    audiobook?: {
+        label: string;
+        youtubeUrl: string;
+        duration?: string;
+    };
+};
+
+type AdventEntry = AdventExtras & (
     | { kind: 'prompt'; title: string; message: string }
     | { kind: 'recommendation'; title: string; message: string }
-    | { kind: 'memory'; title: string; message: string }
     | { kind: 'game'; title: string; message: string }
     | { kind: 'choice'; title: string; message: string; options: string[] }
     | { kind: 'response'; title: string; message: string; placeholder: string }
-    | { kind: 'badge'; title: string; message: string };
+    | { kind: 'badge'; title: string; message: string }
+);
 
 const ADVENT_ENTRIES: AdventEntry[] = [
-    { kind: 'recommendation', title: 'A Christmas classic', message: 'Start the season with A Christmas Carol by Charles Dickens: a timeless tale of generosity, second chances, and the true spirit of winter.' },
-    { kind: 'prompt', title: 'A little reading ritual', message: 'Brew a warm drink—maybe a cappuccino or a fresh lemon-ginger tea—turn on the club’s ambient background track, and enjoy ten uninterrupted minutes with a book today.' },
-    { kind: 'prompt', title: 'A bookish gift', message: 'Think of a book you absolutely loved this year. Who in the club would you recommend it to, and why?' },
-    { kind: 'prompt', title: 'Read by twinkle light', message: 'Turn on a string of fairy lights or light a favorite candle, and read a few pages in your coziest corner.' },
-    { kind: 'game', title: 'Three-clue book quiz', message: 'Can you guess which book from our Already Read shelf these three clues describe?' },
-    { kind: 'choice', title: 'Yes, no, or maybe?', message: 'Would you be up for joining a cozy book-club reading night during the holidays?', options: ['Yes!', 'No, thank you', 'Maybe'] },
-    { kind: 'memory', title: 'A club memory', message: 'A little reminder of a book we shared. Hit play on the club’s ambient player and revisit the thoughts and notes we left behind.' },
-    { kind: 'prompt', title: 'A winter setting', message: 'Find a scene in your current read that feels vividly like winter. What details bring the chill and the magic to life?' },
-    { kind: 'prompt', title: 'Pass it on', message: 'Share a quick, one-sentence recommendation with someone who might enjoy the book you are currently reading.' },
-    { kind: 'recommendation', title: 'A magical winter tale', message: 'Try The Nutcracker and the Mouse King by E. T. A. Hoffmann, the fantastical, slightly dark story that inspired the beloved ballet.' },
-    { kind: 'prompt', title: 'Reading soundtrack', message: 'If your current book had a soundtrack, what would be playing? A soft piano melody, pop-rock, or an epic score? Find the perfect song and read a chapter to it.' },
-    { kind: 'game', title: 'Three-clue book quiz', message: 'Another mystery from our club shelf! Can you name the book before the last clue?' },
-    { kind: 'recommendation', title: 'A little act of kindness', message: 'Read The Gift of the Magi by O. Henry, a beautifully short and tender Christmas story about giving what matters most.' },
-    { kind: 'memory', title: 'The Housemaid: club notes', message: 'Our meetup at Douwe Egberts has officially concluded! Settle in, hit play on some background music, and read through the club’s official notes and thoughts on The Housemaid.' },
-    { kind: 'response', title: 'Cover detective', message: 'What did the cover of your current book promise you? Has the story delivered on that aesthetic so far?', placeholder: 'Share your thoughts with the book club...' },
-    { kind: 'prompt', title: 'A chapter together', message: 'Invite a friend, partner, or family member to read beside you today, even if you are entirely lost in different worlds.' },
-    { kind: 'prompt', title: 'A tiny reading goal', message: 'Pick a page number or a specific chapter to reach today. Keep it small, low-pressure, and just enjoy the journey.' },
-    { kind: 'prompt', title: 'A bookish word', message: 'Notice a beautiful word or clever phrase in today’s reading. Tuck it away and add it to your mental collection.' },
-    { kind: 'response', title: 'A word worth sharing', message: 'What is a favorite word, phrase, or line you have come across in a book recently? Share the magic with the club.', placeholder: 'Write a word or short line and tell us why you love it...' },
-    { kind: 'response', title: 'The Wish Tunnel', message: 'Start up the club’s ambient playlist, then send a wish into the tunnel for our book club. We’ll gather these wishes for next year!', placeholder: 'My wish for our book club next year is...' },
-    { kind: 'recommendation', title: 'A Christmas short story', message: 'For a quick, festive mystery, try The Adventure of the Blue Carbuncle by Arthur Conan Doyle—Sherlock Holmes set at Christmas.' },
-    { kind: 'recommendation', title: 'A Christmas mystery', message: 'Read Hercule Poirot’s Christmas by Agatha Christie, a festive locked-room mystery. See if you can solve the case before Poirot does!' },
-    { kind: 'response', title: 'A note for the book club', message: 'Leave a festive message for your fellow readers. We’ll collect everyone’s notes right here on the club dashboard.', placeholder: 'Write a little Christmas message for the club...' },
-    { kind: 'badge', title: 'Your Christmas reading mood', message: 'Choose the reading mood you want to carry into the holidays. Your festive badge will appear on your profile!' }
+    {
+        kind: 'recommendation',
+        title: 'A Christmas classic',
+        message: 'Brew a steaming mug of cinnamon or black tea and start the season with A Christmas Carol by Charles Dickens—a timeless tale of generosity, second chances, and the warmth of winter.',
+        song: {
+            title: 'The Christmas Song (Merry Christmas to You)',
+            artist: 'Nat King Cole',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Nat+King+Cole+The+Christmas+Song'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~3 hrs · great 1 stave at a time',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=A+Christmas+Carol+Charles+Dickens+full+audiobook'
+        }
+    },
+    {
+        kind: 'prompt',
+        title: 'A little reading ritual',
+        message: 'Make your favorite warm drink—a foamy cappuccino, hot chocolate, or fresh lemon-ginger tea—put on today’s peaceful track, and enjoy ten unhurried minutes with your book.',
+        song: {
+            title: 'Have Yourself a Merry Little Christmas',
+            artist: 'Frank Sinatra',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Frank+Sinatra+Have+Yourself+a+Merry+Little+Christmas'
+        }
+    },
+    {
+        kind: 'prompt',
+        title: 'A bookish gift',
+        message: 'Think of a book that brought you joy or comfort this year. If you could wrap a copy and gift it to a fellow club member, which book would it be and why?',
+        song: {
+            title: 'It’s Beginning to Look a Lot Like Christmas',
+            artist: 'Michael Bublé',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Michael+Buble+Its+Beginning+to+Look+a+Lot+Like+Christmas'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'A cozy Christmas Eve tale',
+        message: 'Settle in with a pot of herbal tea and enjoy The Tailor of Gloucester by Beatrix Potter—a heartwarming winter story set in a snowy workshop where tiny helpful mice work through the night to finish a magical coat.',
+        song: {
+            title: 'O Tannenbaum',
+            artist: 'Vince Guaraldi Trio',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Vince+Guaraldi+Trio+O+Tannenbaum'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~25 min',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=The+Tailor+of+Gloucester+Beatrix+Potter+audiobook'
+        }
+    },
+    {
+        kind: 'game',
+        title: 'Three-clue book quiz',
+        message: 'Put the kettle on for a lighthearted club guessing game—can you guess which book from our Already Read shelf these three clues describe?',
+        song: {
+            title: 'Let It Snow! Let It Snow! Let It Snow!',
+            artist: 'Dean Martin',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Dean+Martin+Let+It+Snow'
+        }
+    },
+    {
+        kind: 'choice',
+        title: 'Yes, no, or maybe?',
+        message: 'Would you be up for joining a cozy book-club reading night (with tea, blankets, and zero pressure) during the holidays?',
+        options: ['Yes!', 'No, thank you', 'Maybe'],
+        song: {
+            title: 'Winter Wonderland',
+            artist: 'Tony Bennett',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Tony+Bennett+Winter+Wonderland'
+        }
+    },
+    {
+        kind: 'prompt',
+        title: 'A peaceful winter setting',
+        message: 'Find a scene or passage in your current book that feels calm, cozy, or full of winter magic. What small details bring that peaceful atmosphere to life?',
+        song: {
+            title: 'Snowfall',
+            artist: 'Ingrid Michaelson',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Ingrid+Michaelson+Snowfall'
+        }
+    },
+    {
+        kind: 'prompt',
+        title: 'Read by twinkle light',
+        message: 'Dim the bright overhead lights, switch on a string of fairy lights or light a favorite candle, and read a few peaceful pages in your coziest corner.',
+        song: {
+            title: 'Silent Night',
+            artist: 'Norah Jones',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Norah+Jones+Silent+Night'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'A warm countryside Christmas',
+        message: 'Warm your hands around a mug of spiced tea and enjoy Old Christmas by Washington Irving—a joyful, nostalgic journey into crackling hearths, carolers, and timeless holiday hospitality.',
+        song: {
+            title: 'Sleigh Ride',
+            artist: 'Ella Fitzgerald',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Ella+Fitzgerald+Sleigh+Ride'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~15 min per chapter',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Old+Christmas+Washington+Irving+audiobook'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'A magical winter tale',
+        message: 'Curl up with a warm drink and enjoy The Nutcracker and the Mouse King by E. T. A. Hoffmann—the enchanting Christmas Eve classic of sparkling snow kingdoms and toy-box wonder that inspired the ballet.',
+        song: {
+            title: 'Dance of the Sugar Plum Fairy',
+            artist: 'Pyotr Ilyich Tchaikovsky',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Tchaikovsky+Dance+of+the+Sugar+Plum+Fairy'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~2 hrs · cozy in chapters',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=The+Nutcracker+and+the+Mouse+King+Hoffmann+audiobook'
+        }
+    },
+    {
+        kind: 'prompt',
+        title: 'Reading soundtrack',
+        message: 'If your current read had a peaceful winter soundtrack, what would be playing? Soft piano, gentle acoustic guitar, or warm strings? Cue up a matching track and read a chapter to it.',
+        song: {
+            title: 'Christmas Time Is Here (Instrumental)',
+            artist: 'Vince Guaraldi Trio',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Vince+Guaraldi+Trio+Christmas+Time+Is+Here+Instrumental'
+        }
+    },
+    {
+        kind: 'game',
+        title: 'Three-clue book quiz',
+        message: 'Round two of our cozy shelf mystery! Pour a fresh cup of tea and see if you can name the book before opening the third clue.',
+        song: {
+            title: 'White Christmas',
+            artist: 'Bing Crosby',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Bing+Crosby+White+Christmas'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'A little act of kindness',
+        message: 'Pour a cup of Earl Grey or spiced chai and enjoy The Gift of the Magi by O. Henry—a short, tender Christmas story about love, gratitude, and giving from the heart.',
+        song: {
+            title: 'It Came Upon the Midnight Clear',
+            artist: 'Josh Groban',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Josh+Groban+It+Came+Upon+the+Midnight+Clear'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~15 min',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=The+Gift+of+the+Magi+O+Henry+audiobook'
+        }
+    },
+    {
+        kind: 'response',
+        title: 'Your dream reading corner',
+        message: 'Describe your ultimate cozy winter reading setup! What warm drink is in your mug, what blanket or lighting is around you, and what kind of story are you opening?',
+        placeholder: 'Describe your dream cozy reading spot...',
+        song: {
+            title: 'Walking in the Air',
+            artist: 'Celtic Woman',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Celtic+Woman+Walking+in+the+Air'
+        }
+    },
+    {
+        kind: 'response',
+        title: 'Cover detective',
+        message: 'What warm feeling or promise did the cover of your current book give you before page one—and has the story matched that mood so far?',
+        placeholder: 'Share your thoughts with the book club...',
+        song: {
+            title: 'Winter Song',
+            artist: 'Sara Bareilles & Ingrid Michaelson',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Sara+Bareilles+Ingrid+Michaelson+Winter+Song'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'A cozy fireside fairy tale',
+        message: 'Steep a pot of chamomile or peppermint tea and revisit The Elves and the Shoemaker by the Brothers Grimm—a heartwarming midnight winter tale about quiet kindness and joyful surprises.',
+        song: {
+            title: 'Deck the Halls',
+            artist: 'Nat King Cole',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Nat+King+Cole+Deck+the+Halls'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~10 min',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=The+Elves+and+the+Shoemaker+audiobook'
+        }
+    },
+    {
+        kind: 'prompt',
+        title: 'A tiny reading goal',
+        message: 'Pick an easy, gentle goal today—just ten pages or one calm chapter with a hot drink. No rushing, just peaceful enjoyment.',
+        song: {
+            title: 'Cozy Little Christmas',
+            artist: 'Katy Perry',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Katy+Perry+Cozy+Little+Christmas'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'Christmas every day',
+        message: 'Make a mug of hot chocolate and enjoy Christmas Every Day by William Dean Howells—a lighthearted, cheerful story about a little girl who wishes for the joy of Christmas 365 days a year.',
+        song: {
+            title: 'Rockin’ Around the Christmas Tree',
+            artist: 'Brenda Lee',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Brenda+Lee+Rockin+Around+the+Christmas+Tree'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~20 min',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Christmas+Every+Day+William+Dean+Howells+audiobook'
+        }
+    },
+    {
+        kind: 'response',
+        title: 'A word worth sharing',
+        message: 'What is a lovely word, comforting phrase, or uplifting sentence you came across in a book recently? Share a little literary sunshine with the club.',
+        placeholder: 'Write a word or short line and tell us why it made you smile...',
+        song: {
+            title: 'Silver Bells',
+            artist: 'Stevie Wonder',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Stevie+Wonder+Silver+Bells'
+        }
+    },
+    {
+        kind: 'response',
+        title: 'The Wish Tunnel',
+        message: 'Start up today’s song, take a deep breath, and send a positive wish into the tunnel for our book club. We’ll gather everyone’s wishes to inspire a wonderful year of reading ahead!',
+        placeholder: 'My wish for our book club next year is...',
+        song: {
+            title: 'Auld Lang Syne',
+            artist: 'James Taylor',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=James+Taylor+Auld+Lang+Syne'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'A Christmas Sherlock mystery',
+        message: 'Pour a warm cup of English Breakfast tea and enjoy The Adventure of the Blue Carbuncle by Arthur Conan Doyle—a clever holiday puzzle set on snowy London streets that ends with an act of Christmas goodwill.',
+        song: {
+            title: 'God Rest Ye Merry Gentlemen',
+            artist: 'Pentatonix',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Pentatonix+God+Rest+Ye+Merry+Gentlemen'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            duration: '~45 min',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=The+Adventure+of+the+Blue+Carbuncle+Sherlock+Holmes+audiobook'
+        }
+    },
+    {
+        kind: 'recommendation',
+        title: 'Letters from the North Pole',
+        message: 'In the mood for pure Christmas wonder? Pick up Letters from Father Christmas by J. R. R. Tolkien—a delightful collection of illustrated letters he wrote to his children each December, full of gentle humor and snowy magic.',
+        song: {
+            title: 'Carol of the Bells',
+            artist: 'Lindsey Stirling',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Lindsey+Stirling+Carol+of+the+Bells'
+        },
+        audiobook: {
+            label: 'Listen to the audiobook on YouTube',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Letters+from+Father+Christmas+JRR+Tolkien+audiobook'
+        }
+    },
+    {
+        kind: 'response',
+        title: 'A note for the book club',
+        message: 'Leave a warm, cheerful holiday message for your fellow readers. Tomorrow everyone’s notes will shine together on the Club Board!',
+        placeholder: 'Write a warm Christmas message for the club...',
+        song: {
+            title: 'All I Want for Christmas Is You',
+            artist: 'Mariah Carey',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Mariah+Carey+All+I+Want+for+Christmas+Is+You'
+        }
+    },
+    {
+        kind: 'badge',
+        title: 'Your Christmas reading mood',
+        message: 'Happy Christmas Eve! Pour one last festive mug and choose the peaceful reading mood you want to carry into the holidays. Your badge will appear on your profile!',
+        song: {
+            title: 'Driving Home for Christmas',
+            artist: 'Chris Rea',
+            youtubeUrl: 'https://www.youtube.com/results?search_query=Chris+Rea+Driving+Home+for+Christmas'
+        }
+    }
 ];
 
 const getUnlockedDay = (date: Date) => date.getMonth() === 11 ? Math.min(date.getDate(), 24) : 0;
@@ -64,9 +343,8 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
     const [selectedDay, setSelectedDay] = useState(previewMode ? 1 : Math.max(1, unlockedDay));
     const [selectedGuess, setSelectedGuess] = useState<number | null>(null);
     const [guessSubmitted, setGuessSubmitted] = useState(false);
-    const [readingMood, setReadingMood] = useState<ReadingMood | null>(() =>
-        userProfile?.christmas_reading_mood ?? null
-    );
+    const [moodOverride, setMoodOverride] = useState<ReadingMood | null | undefined>(undefined);
+    const readingMood = moodOverride !== undefined ? moodOverride : (userProfile?.christmas_reading_mood ?? null);
     const [drafts, setDrafts] = useState<Record<number, string>>({});
     const [responseSaving, setResponseSaving] = useState(false);
     const [responseError, setResponseError] = useState<string | null>(null);
@@ -78,12 +356,9 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
 
     const entry = ADVENT_ENTRIES[selectedDay - 1];
     const isUnlocked = selectedDay <= unlockedDay;
-    const booksWithNotes = readBooks
-        .filter(book => book.discussion_notes?.trim())
-        .sort((a, b) => (b.read_at ?? '').localeCompare(a.read_at ?? ''));
-    const memoryBook = booksWithNotes[(selectedDay + Math.floor(selectedDay / 7)) % (booksWithNotes.length || 1)];
     const gameBooks = readBooks.length > 1 ? [...readBooks].sort((a, b) => a.id - b.id) : [];
-    const answerBook = gameBooks.length ? gameBooks[(selectedDay * 7) % gameBooks.length] : undefined;
+    const quizMultiplier = selectedDay === 12 ? 11 : 7;
+    const answerBook = gameBooks.length ? gameBooks[(selectedDay * quizMultiplier) % gameBooks.length] : undefined;
     const currentResponse = responses.find(response =>
         response.year === year && response.day === selectedDay && response.user_id === userProfile?.id
     );
@@ -99,16 +374,17 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
         setSelectedDay(day);
         setSelectedGuess(null);
         setGuessSubmitted(false);
+        setResponseError(null);
         setResponseMessage(null);
     };
 
     const selectMood = async (mood: ReadingMood | null) => {
         if (mood && !userProfile?.christmas_reading_mood &&
-            (now.getMonth() !== 11 || now.getDate() !== 24 || selectedDay !== 24 || previewMode)) {
+            (now.getMonth() !== 11 || now.getDate() < 24 || selectedDay !== 24)) {
             setBadgeError('Your Christmas reading mood badge unlocks on December 24.');
             return;
         }
-        setReadingMood(mood);
+        setMoodOverride(mood);
         setBadgeError(null);
         if (previewMode) return;
         if (!userProfile) {
@@ -123,7 +399,7 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
         setBadgeSaving(false);
         if (error) {
             setBadgeError(`Could not save your profile badge. Please apply the Advent migration in Supabase. (${error.message})`);
-            setReadingMood(userProfile.christmas_reading_mood ?? null);
+            setMoodOverride(undefined);
             return;
         }
         onProfileUpdated({ ...userProfile, christmas_reading_mood: mood });
@@ -249,24 +525,39 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
                         {isUnlocked ? (
                             <>
                                 <h3>{entry.title}</h3>
-                                {entry.kind === 'memory' && selectedDay === 14 ? (
-                                    <div className="advent-memory">
-                                        <strong>The Housemaid · November 17 book-club read</strong>
-                                        <p>{readBooks.find(book => book.title.toLowerCase().includes('housemaid'))?.discussion_notes?.trim() || entry.message}</p>
-                                    </div>
-                                ) : entry.kind === 'memory' ? (
-                                    memoryBook ? (
-                                        <div className="advent-memory">
-                                            <strong>{memoryBook.title}</strong>
-                                            <p>{memoryBook.discussion_notes}</p>
-                                        </div>
-                                    ) : (
-                                        <p>Our club memories are waiting for a shared discussion note. Until then, tell us about a book you loved this year.</p>
-                                    )
-                                ) : (
-                                    <p>{entry.message}</p>
-                                )}
+                                <p>{entry.message}</p>
 
+                                {(entry.song || entry.audiobook) && (
+                                    <div className="advent-media-links">
+                                        {entry.song && (
+                                            <a
+                                                href={entry.song.youtubeUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="advent-media-link"
+                                            >
+                                                <span aria-hidden="true">🎵</span>
+                                                <span>
+                                                    Listen to today&apos;s song on YouTube: <strong>{entry.song.title}</strong> — {entry.song.artist}
+                                                </span>
+                                            </a>
+                                        )}
+                                        {entry.audiobook && (
+                                            <a
+                                                href={entry.audiobook.youtubeUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="advent-media-link secondary"
+                                            >
+                                                <span aria-hidden="true">🎧</span>
+                                                <span>
+                                                    {entry.audiobook.label}{entry.audiobook.duration ? ` (${entry.audiobook.duration})` : ''}
+                                                </span>
+                                            </a>
+                                        )}
+                                    </div>
+                                )}
+                                
                                 {entry.kind === 'game' && (
                                     gameBooks.length > 1 && answerBook ? (
                                         <div className="advent-quiz">
@@ -276,11 +567,11 @@ const AdventCalendar: React.FC<AdventCalendarProps> = ({
                                             </details>
                                             <details className="advent-clue">
                                                 <summary>Reveal clue 2</summary>
-                                                <p>It has {answerBook.pages} pages.</p>
+                                                <p>{answerBook.pages ? `It has ${answerBook.pages} pages.` : 'Check our Already Read shelf for its page count!'}</p>
                                             </details>
                                             <details className="advent-clue">
                                                 <summary>Reveal clue 3</summary>
-                                                <p>Its genre is {answerBook.genre}.</p>
+                                                <p>{answerBook.genre ? `Its genre is ${answerBook.genre}.` : 'Check our Already Read shelf for its genre!'}</p>
                                             </details>
                                             <label className="advent-select-label" htmlFor={`book-guess-${selectedDay}`}>Your guess</label>
                                             <select

@@ -16,9 +16,11 @@
     padding: 1rem;
 }
 
+/* 1. Lock the modal's overall width so it never expands or shrinks per door */
 .advent-modal {
-    width: min(940px, 100%);
-    max-height: min(92vh, 850px);
+    width: min(920px, 94vw);
+    max-width: 920px;
+    max-height: 90vh;
     overflow-y: auto;
     padding: clamp(1.1rem, 3vw, 2rem);
     border: 1px solid rgba(250, 204, 21, 0.35);
@@ -191,10 +193,11 @@
     cursor: pointer;
 }
 
+/* 2. Prevent the right column from stretching horizontally */
 .advent-layout {
     display: grid;
-    grid-template-columns: minmax(270px, 0.9fr) minmax(300px, 1.1fr);
-    gap: 1.25rem;
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+    gap: 1.5rem;
     align-items: stretch;
 }
 
@@ -249,12 +252,13 @@
     font-size: 0.55rem;
 }
 
+/* 3. Give the surprise panel a fixed height on desktop and scroll taller days inside it */
 .advent-surprise {
-    min-height: 290px;
-    padding: 1.25rem;
-    border: 1px solid rgba(250, 204, 21, 0.22);
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.72);
+    min-width: 0;
+    height: 430px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
 }
 
 .advent-surprise h3 {
@@ -306,8 +310,11 @@
     white-space: pre-wrap;
 }
 
+/* 4. Prevent long book titles in the quiz dropdown from widening the panel */
 .advent-quiz {
-    margin-top: 0.8rem;
+    width: 100%;
+    max-width: 100%;
+    text-overflow: ellipsis;
 }
 
 .advent-clue {
@@ -665,6 +672,12 @@
         grid-template-columns: 1fr;
     }
 
+    .advent-surprise {
+        height: auto;
+        min-height: 320px;
+        overflow-y: visible;
+    }
+
     .advent-door {
         min-height: 2.9rem;
     }
@@ -686,6 +699,37 @@
     .dashboard-advent-heading {
         align-items: flex-start;
     }
+}
+
+.advent-media-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.advent-media-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    text-decoration: none;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.advent-media-link:hover {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.advent-media-link.secondary {
+    color: #cbd5e1;
 }
 
 @media (prefers-reduced-motion: reduce) {

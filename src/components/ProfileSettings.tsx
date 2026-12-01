@@ -21,10 +21,14 @@ const AVAILABLE_GENRES = [
     'Graphic Novels & Manga'
 ];
 
+type ChristmasReadingMood = NonNullable<UserProfile['christmas_reading_mood']>;
+const CHRISTMAS_READING_MOODS: ChristmasReadingMood[] = ['Cozy', 'Curious', 'Magical', 'Festive'];
+
 const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onClose, onProfileUpdated }) => {
     const [loading, setLoading] = useState(false);
     const [displayName, setDisplayName] = useState(profile.display_name || '');
     const [selectedGenres, setSelectedGenres] = useState<string[]>(profile.favourite_genres || []);
+    const [readingMood, setReadingMood] = useState<ChristmasReadingMood | ''>(profile.christmas_reading_mood || '');
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(profile.avatar_url);
     const [message, setMessage] = useState<{ text: string; type: 'error' | 'success' } | null>(null);
@@ -83,7 +87,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onClose, onP
                 .update({
                     display_name: displayName,
                     avatar_url: finalAvatarUrl,
-                    favourite_genres: selectedGenres
+                    favourite_genres: selectedGenres,
+                    christmas_reading_mood: readingMood || null
                 })
                 .eq('id', profile.id);
 
@@ -94,7 +99,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onClose, onP
                 ...profile,
                 display_name: displayName,
                 avatar_url: finalAvatarUrl,
-                favourite_genres: selectedGenres
+                favourite_genres: selectedGenres,
+                christmas_reading_mood: readingMood || null
             });
 
             setMessage({ text: 'Profile saved successfully!', type: 'success' });
@@ -150,6 +156,34 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onClose, onP
                             onChange={(e) => setDisplayName(e.target.value)}
                             required
                         />
+                    </div>
+
+                    <div className="form-group" style={{ marginTop: '1.25rem' }}>
+                        {profile.christmas_reading_mood ? (
+                            <>
+                                <label htmlFor="christmas-reading-mood" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>
+                                    Christmas Reading Mood Badge
+                                </label>
+                                <select
+                                    id="christmas-reading-mood"
+                                    value={readingMood}
+                                    onChange={event => {
+                                        const value = event.target.value;
+                                        setReadingMood(CHRISTMAS_READING_MOODS.find(mood => mood === value) ?? '');
+                                    }}
+                                >
+                                    <option value="">Remove Advent badge</option>
+                                    <option value="Cozy">☕ Cozy Christmas Reader</option>
+                                    <option value="Curious">🔎 Curious Christmas Reader</option>
+                                    <option value="Magical">✨ Magical Christmas Reader</option>
+                                    <option value="Festive">🎄 Festive Christmas Reader</option>
+                                </select>
+                            </>
+                        ) : (
+                            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                                🎁 Open the Advent calendar on December 24 to earn your Christmas Reading Mood badge.
+                            </p>
+                        )}
                     </div>
 
                     <div className="form-group" style={{ marginTop: '1.25rem' }}>

@@ -5,7 +5,7 @@ import SubmitBookModal from '../books/SubmitBookModal';
 import type { UserProfile, Book } from '../../types';
 
 interface AppModalsProps {
-    activeModal: 'profile' | 'submit' | 'genreCloud' | null;
+    activeModal: 'profile' | 'submit' | 'genreCloud' | 'advent' | null;
     userProfile: UserProfile | null;
     onClose: () => void;
     onSelectGenre: (genre: string) => void;

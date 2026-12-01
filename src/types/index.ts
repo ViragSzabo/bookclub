@@ -25,6 +25,7 @@ export interface UserProfile {
     display_name: string | null;
     avatar_url: string | null;
     favourite_genres?: string[] | null;
+    christmas_reading_mood?: 'Cozy' | 'Curious' | 'Magical' | 'Festive' | null;
 }
 
 export interface Favourite {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAdventResponses } from '../../hooks/useAdventResponses';
 
 const DAY_TITLES: Record<number, string> = {
@@ -16,10 +16,35 @@ interface AdventClubBoardProps {
 
 const AdventClubBoard: React.FC<AdventClubBoardProps> = ({ year, previewMode }) => {
     const { responses, loading, error, refresh } = useAdventResponses(year, !previewMode);
-    const unlockedDay = new Date().getMonth() === 11 ? Math.min(new Date().getDate(), 24) : 0;
+    const [today, setToday] = useState(() => new Date());
+    const unlockedDay = today.getMonth() === 11 ? Math.min(today.getDate(), 24) : 0;
     const visibleResponses = responses.filter(response =>
         previewMode || response.day < unlockedDay
     );
+
+    useEffect(() => {
+        const updateForCurrentDate = () => {
+            const currentDate = new Date();
+            if (currentDate.toDateString() !== today.toDateString()) {
+                setToday(currentDate);
+                void refresh();
+            }
+        };
+        const nextMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+        const timer = window.setTimeout(
+            updateForCurrentDate,
+            nextMidnight.getTime() - Date.now() + 1000
+        );
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') updateForCurrentDate();
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            window.clearTimeout(timer);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [refresh, today]);
 
     return (
         <section className="dashboard-advent-board" aria-labelledby="dashboard-advent-title">
